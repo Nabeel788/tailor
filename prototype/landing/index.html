@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tailor House</title>
+<meta name="claude:search" content="A landing page for a small traditional tailoring shop called The Tailor House. Visitors read about the shop, its tailoring services and how a fitting works, then book an appointment or message on WhatsApp. It has a calm ivory and olive look with real workshop photography and serif headings, like a boutique tailor's website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F7F5F0,#1B1D19);
+--soft:light-dark(#E8E1D5,#24271F);
+--paper:light-dark(#FFFFFF,#22251F);
+--ink:light-dark(#242722,#ECE8DF);
+--mute:light-dark(#5C6157,#A9AE9F);
+--line:light-dark(#D9D2C4,#383C33);
+--olive:light-dark(#465746,#9DB092);
+--deep:light-dark(#2F3B2F,#141712);
+--sage:#A5AD99;
+--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--sans:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.05;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(40px,5.4vw,64px)}
+h2{font-size:clamp(32px,3.6vw,46px)}
+h3{font-size:24px;line-height:1.15}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.band{padding-block:clamp(56px,8vw,112px)}
+.lede{color:var(--mute);font-size:17px;max-width:60ch}
+.label{font-size:14px;color:var(--olive);font-weight:600;margin-bottom:14px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px var(--sans);text-decoration:none;cursor:pointer;border-radius:2px;transition:background .15s,color .15s}
+.btn:hover{background:var(--olive);border-color:var(--olive);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--bg)}
+.btn.wa{background:var(--olive);border-color:var(--olive);color:#fff}
+.btn.wa:hover{background:var(--deep);border-color:var(--deep)}
+:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:28px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 24px var(--serif);white-space:nowrap}
+.logo svg{flex:none}
+.links{display:flex;gap:28px;margin-left:auto}
+.links a{text-decoration:none;font-size:15px;color:var(--mute)}
+.links a:hover{color:var(--ink)}
+nav .btn{min-height:42px;padding:0 18px}
+#menu{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer}
+@media(max-width:860px){
+ #menu{display:grid;place-items:center}
+ .links{display:none;position:absolute;left:0;right:0;top:72px;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 16px}
+ .links a{padding:14px 0;border-bottom:1px solid var(--line);font-size:17px;color:var(--ink)}
+ header.open .links{display:flex}
+ nav>.btn{display:none}
+ header.open .links .btn{display:flex;margin-top:14px;color:var(--bg);border-bottom:1px solid var(--ink)}
+ header.open .links .btn:hover{color:#fff}
+}
+.links .btn{display:none}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:min(calc(100vh - 72px),760px)}
+.hero .text{display:flex;flex-direction:column;justify-content:center;gap:24px;padding:clamp(40px,6vw,88px) clamp(24px,5vw,72px) clamp(40px,6vw,88px) max(5vw,16px);max-width:640px;margin-left:auto}
+.hero .text p{font-size:18px;color:var(--mute);max-width:44ch}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero .facts{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;color:var(--mute);padding-top:20px;border-top:1px solid var(--line)}
+.hero .facts span::before{content:"";display:inline-block;width:6px;height:6px;background:var(--olive);border-radius:50%;margin-right:8px;vertical-align:middle}
+.hero figure{margin:0;position:relative}
+.hero figure img{width:100%;height:100%;object-fit:cover;object-position:45% 50%}
+@media(max-width:860px){
+ .hero{grid-template-columns:1fr;min-height:0}
+ .hero figure{order:-1;height:52vh;min-height:300px}
+ .hero .text{margin:0;max-width:none;padding:32px max(5vw,16px) 48px}
+}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.about img{aspect-ratio:4/5;object-fit:cover;width:100%}
+.about .copy{display:grid;gap:20px}
+.about .copy p{color:var(--mute);max-width:58ch}
+.points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin-top:12px}
+.points div{padding:20px 16px 0 0}
+.points b{display:block;font:600 22px var(--serif);margin-bottom:4px}
+.points span{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.about{grid-template-columns:1fr}.about img{aspect-ratio:4/3}}
+@media(max-width:520px){.points{grid-template-columns:1fr}.points div{padding:16px 0;border-bottom:1px solid var(--line)}}
+
+/* services */
+.svc{background:var(--soft)}
+.svc .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 48px;margin-bottom:40px}
+.svc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.svc-grid article{padding:28px 28px 32px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg);display:grid;gap:10px;align-content:start}
+.svc-grid article p{color:var(--mute);font-size:15px}
+.svc-grid ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.svc-grid li{font-size:13px;padding:3px 10px;border:1px solid var(--line);color:var(--mute)}
+.svc-photos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.svc-photos img{width:100%;aspect-ratio:3/2;object-fit:cover}
+@media(max-width:960px){.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.svc-grid{grid-template-columns:1fr}.svc-photos{grid-template-columns:1fr}.svc-photos img:last-child{display:none}}
+
+/* craft */
+.craft{background:var(--deep);color:#ECE8DF}
+.craft .label{color:var(--sage)}
+.craft .lede{color:#C9CCBF}
+.craft-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;gap:16px;margin-top:48px}
+.craft-grid figure{margin:0;display:grid;gap:12px;align-content:start}
+.craft-grid figure:first-child{grid-row:span 2}
+.craft-grid img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/2}
+.craft-grid figure:first-child img{aspect-ratio:auto;min-height:420px}
+.craft-grid figcaption{font-size:14px;color:#C9CCBF}
+.craft-grid figcaption b{display:block;color:#fff;font:600 21px var(--serif)}
+.craft-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:end}
+@media(max-width:860px){.craft-top{grid-template-columns:1fr}.craft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.craft-grid figure:first-child{grid-column:1/-1;grid-row:auto}.craft-grid figure:first-child img{min-height:0;aspect-ratio:4/3}}
+@media(max-width:520px){.craft-grid{grid-template-columns:1fr}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0 0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;top:22px;left:22px;right:12%;height:1px;background:var(--line)}
+.steps li{list-style:none;padding-right:24px;display:grid;gap:10px;align-content:start;position:relative}
+.steps .n{width:44px;height:44px;border-radius:50%;border:1px solid var(--olive);background:var(--bg);color:var(--olive);display:grid;place-items:center;font:600 20px var(--serif)}
+.steps p{color:var(--mute);font-size:15px}
+.steps ol{margin:0;padding:0}
+@media(max-width:860px){.steps{grid-template-columns:1fr;gap:28px}.steps::before{top:0;bottom:0;left:22px;right:auto;width:1px;height:auto}.steps li{grid-template-columns:44px minmax(0,1fr);column-gap:20px;padding:0}.steps li>*:not(.n){grid-column:2}.steps .n{grid-row:span 2}}
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:clamp(32px,5vw,72px);align-items:center}
+.how img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.how .steps{grid-column:1/-1}
+@media(max-width:860px){.how{grid-template-columns:1fr}.how img{display:none}}
+
+/* quotes */
+.quotes{background:var(--soft)}
+.q-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.q-grid figure{margin:0;background:var(--bg);border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;gap:20px;justify-content:space-between}
+.q-grid blockquote{margin:0;font:500 22px/1.35 var(--serif)}
+.q-grid figcaption{font-size:14px;color:var(--mute)}
+.q-grid figcaption b{color:var(--ink);font-weight:600;display:block}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+@media(max-width:860px){.q-grid{grid-template-columns:1fr}}
+
+/* contact */
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px)}
+.info{display:grid;gap:28px;align-content:start}
+.info dl{margin:0;display:grid;grid-template-columns:110px minmax(0,1fr);border-top:1px solid var(--line)}
+.info dt,.info dd{margin:0;padding:14px 0;border-bottom:1px solid var(--line)}
+.info dt{color:var(--mute);font-size:14px;padding-top:16px}
+.hours{display:grid;gap:2px}
+.hours div{display:flex;justify-content:space-between;gap:16px}
+.map{position:relative;min-height:220px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;text-align:center;padding:24px;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.map div{position:relative;display:grid;gap:10px;justify-items:center;background:var(--bg);padding:16px 20px;border:1px solid var(--line)}
+form{background:var(--paper);border:1px solid var(--line);padding:clamp(24px,4vw,40px);display:grid;gap:18px;align-content:start}
+form .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+input,select,textarea{font:16px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:2px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--olive);outline-offset:0;border-color:var(--olive)}
+#done{display:none;border-left:3px solid var(--olive);background:var(--soft);padding:14px 16px;font-size:15px}
+#done.show{display:block}
+@media(max-width:860px){.contact{grid-template-columns:1fr}}
+@media(max-width:520px){form .row{grid-template-columns:1fr}.info dl{grid-template-columns:1fr}.info dt{padding-bottom:0;border:0}}
+
+/* footer */
+footer{background:var(--deep);color:#C9CCBF;font-size:15px}
+.foot{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:32px;padding-block:56px 32px}
+.foot .logo{color:#fff;margin-bottom:12px}
+.foot h4{margin:0 0 12px;color:#fff;font:600 15px var(--sans)}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.foot a{text-decoration:none}.foot a:hover{color:#fff}
+.base{border-top:1px solid #3d4a3d;padding-block:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px}
+@media(max-width:860px){.foot{grid-template-columns:repeat(2,minmax(0,1fr))}.foot>div:first-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header id="top">
+ <nav class="wrap" aria-label="Main">
+  <a class="logo" href="#home" aria-label="The Tailor House, home">
+   <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="20" r="4"/><circle cx="21" cy="20" r="4"/><path d="M10 17 22 3M18 17 6 3"/></svg>
+   The Tailor House
+  </a>
+  <div class="links" id="links">
+   <a href="#home">Home</a>
+   <a href="#about">About</a>
+   <a href="#services">Services</a>
+   <a href="#contact">Contact</a>
+   <a class="btn" href="#book">Book an appointment</a>
+  </div>
+  <a class="btn" href="#book">Book an appointment</a>
+  <button id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links">
+   <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6h16M2 14h16"/></svg>
+  </button>
+ </nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+ <div class="text">
+  <h1>Clothes cut to your measure, stitched by hand.</h1>
+  <p>A family tailoring shop for shalwar kameez, suits, sherwanis and everyday wear. Every garment is cut for one person, from measurements we keep on file for your whole family.</p>
+  <div class="cta">
+   <a class="btn" href="#book">Book an appointment</a>
+   <a class="btn ghost" href="#services">Explore services</a>
+  </div>
+  <div class="facts"><span>Men, women &amp; children</span><span>Fittings included</span><span>Alterations while you wait</span></div>
+ </div>
+ <figure><img src="img/cut.jpg" alt="A tailor cutting dark suiting fabric along a wooden measuring rule" fetchpriority="high"></figure>
+</section>
+
+<section class="band" id="about">
+ <div class="wrap about">
+  <img src="img/swatch.jpg" alt="A customer choosing between suiting fabric swatches and buttons" loading="lazy">
+  <div class="copy">
+   <div class="label">About the shop</div>
+   <h2>A small workshop that remembers how you like your clothes.</h2>
+   <p>The Tailor House is a neighbourhood shop run by a master tailor and a small team of cutters and stitchers. Most of our customers have come back for years, often with their parents, wives and children.</p>
+   <p>We take time over the fitting. Your measurements are written down once, checked at the trial, and kept for the next order, so an Eid suit fits as well as the last one did.</p>
+   <div class="points">
+    <div><b>Hand cut</b><span>Every piece is marked and cut on our own table.</span></div>
+    <div><b>One trial fitting</b><span>We adjust before the final stitch, not after.</span></div>
+    <div><b>Family records</b><span>Separate measurements for every member.</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band svc" id="services">
+ <div class="wrap">
+  <div class="head">
+   <div><div class="label">Services</div><h2>What we make</h2></div>
+   <p class="lede">Bring your own fabric or choose from ours. Prices depend on the fabric, the design and the work involved, and are agreed with you at the counter.</p>
+  </div>
+  <div class="svc-grid" id="svc"></div>
+  <div class="svc-photos">
+   <img src="img/suit.jpg" alt="A camel jacket and waistcoat on a tailor's mannequin" loading="lazy">
+   <img src="img/rack.jpg" alt="Finished tweed and linen jackets hanging on copper hangers" loading="lazy">
+  </div>
+ </div>
+</section>
+
+<section class="band craft" id="craft">
+ <div class="wrap">
+  <div class="craft-top">
+   <div><div class="label">Craftsmanship</div><h2>The work you don't see is the work that matters.</h2></div>
+   <p class="lede">Straight seams, matched checks, collars that sit flat, and hems with enough allowance to let out later. We press every seam as we go and check each garment against your slip before it leaves the table.</p>
+  </div>
+  <div class="craft-grid">
+   <figure><img src="img/tape.jpg" alt="A tape measure, thread and scissors resting on soft fabric" loading="lazy"><figcaption><b>Measured twice</b>Every measurement is checked at the trial fitting.</figcaption></figure>
+   <figure><img src="img/machine.jpg" alt="Close-up of a sewing machine needle" loading="lazy"><figcaption><b>Even stitching</b>Fine stitch length on every seam.</figcaption></figure>
+   <figure><img src="img/needle.jpg" alt="A sewing machine foot stitching dark wool" loading="lazy"><figcaption><b>Proper finishing</b>Seams pressed and finished inside.</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="how">
+ <div class="wrap how">
+  <img src="img/hand.jpg" alt="A hand holding a white tape measure" loading="lazy">
+  <div>
+   <div class="label">How it works</div>
+   <h2>From the counter to your cupboard</h2>
+   <p class="lede" style="margin-top:16px">Four simple steps. Most orders are ready in 7 to 10 days, and sooner for alterations. Your measurements stay on file, so next time you only need to choose the style.</p>
+  </div>
+  <ol class="steps" id="steps"></ol>
+ </div>
+</section>
+
+<section class="band quotes" id="reviews">
+ <div class="wrap">
+  <div class="label">Customers</div>
+  <h2>What people say</h2>
+  <div class="q-grid" id="quotes"></div>
+  <p class="note">Sample testimonials for layout only. Replace them with real words from the shop's customers.</p>
+ </div>
+</section>
+
+<section class="band" id="contact">
+ <div class="wrap contact">
+  <div class="info">
+   <div><div class="label">Contact</div><h2>Visit the shop</h2></div>
+   <dl>
+    <dt>Address</dt><dd>Shop 12, Main Bazaar, Your City</dd>
+    <dt>Phone</dt><dd>+92 300 0000000</dd>
+    <dt>WhatsApp</dt><dd>+92 300 0000000</dd>
+    <dt>Hours</dt><dd class="hours" id="hours"></dd>
+   </dl>
+   <div class="map" aria-label="Map placeholder">
+    <svg viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="var(--line)" stroke-width="2"><path d="M0 60h400M0 150h400M90 0v220M250 0v220M330 0l-80 220"/><path d="M0 110 C120 90 200 140 400 100" stroke-width="6"/></svg>
+    <div><span>Google Maps location goes here</span><a class="btn ghost" href="https://maps.google.com" target="_blank" rel="noopener">Open in Google Maps</a></div>
+   </div>
+   <p class="note" style="margin:0">Address, phone and hours are sample details to replace.</p>
+  </div>
+
+  <form id="book" novalidate>
+   <div><h3>Book an appointment</h3><p class="note" style="margin-top:6px">Pick a time for measurements or a fitting. We confirm on WhatsApp.</p></div>
+   <div class="row">
+    <label for="f-name">Your name<input id="f-name" name="name" autocomplete="name" required></label>
+    <label for="f-phone">Phone<input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+   </div>
+   <div class="row">
+    <label for="f-svc">Service<select id="f-svc" name="svc"></select></label>
+    <label for="f-date">Preferred date<input id="f-date" name="date" type="date" required></label>
+   </div>
+   <label for="f-note"><span>Anything we should know? <span style="font-weight:400;color:var(--mute)">(optional)</span></span><textarea id="f-note" name="note" placeholder="For example: 2 suits for Eid, for me and my son"></textarea></label>
+   <button class="btn" type="submit">Request appointment</button>
+   <a class="btn wa" id="wa" href="https://wa.me/923000000000" target="_blank" rel="noopener">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z"/></svg>
+    Message us on WhatsApp
+   </a>
+   <div id="done" role="status" aria-live="polite"></div>
+  </form>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap foot">
+  <div>
+   <a class="logo" href="#home">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="20" r="4"/><circle cx="21" cy="20" r="4"/><path d="M10 17 22 3M18 17 6 3"/></svg>
+    The Tailor House
+   </a>
+   <p>Made-to-measure tailoring and alterations for the whole family.</p>
+  </div>
+  <div><h4>Shop</h4><ul><li><a href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#services">Services</a></li><li><a href="#contact">Contact</a></li></ul></div>
+  <div><h4>Contact</h4><ul><li>Shop 12, Main Bazaar</li><li>+92 300 0000000</li><li><a href="#book">Book an appointment</a></li></ul></div>
+  <div><h4>Follow</h4><ul><li><a href="https://www.facebook.com" target="_blank" rel="noopener">Facebook</a></li><li><a href="https://www.instagram.com" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://wa.me/923000000000" target="_blank" rel="noopener">WhatsApp</a></li></ul></div>
+ </div>
+ <div class="wrap base"><span>&copy; <span id="yr"></span> The Tailor House</span><span>Photography: Unsplash</span></div>
+</footer>
+
+<script>
+{
+const services=[
+ ["Men's tailoring","Shalwar kameez, kurtas, waistcoats and two-piece suits, cut to your shoulders and posture.",["Shalwar kameez","Kurta","Waistcoat","Suit"]],
+ ["Women's tailoring","Everyday and party wear with neat necklines, linings and finishing.",["Shalwar kameez","Kurti","Lehenga blouse","Trousers"]],
+ ["Children's clothing","School uniforms and Eid outfits, with room left in the seams to let out.",["Uniforms","Eid wear","Kurta pajama"]],
+ ["Custom stitching","Bring a photo or a design you like. We'll advise on fabric and cut.",["Your fabric","Your design","Our advice"]],
+ ["Alterations","Taking in, letting out, shortening and repairs on any garment.",["Hemming","Fitting","Repairs"]],
+ ["Formal & traditional","Sherwanis, prince coats and wedding wear, with fittings planned around your date.",["Sherwani","Prince coat","Wedding wear"]]
+];
+const steps=[
+ ["Visit the shop","Come in or book a time. Bring your fabric, or choose from ours."],
+ ["Choose your style","Pick a collar, cuff, neckline and fit. Show us a photo if you have one."],
+ ["Get measured","We take and record your measurements, then fix a trial or delivery date."],
+ ["Collect your outfit","Try it on at the counter. Small adjustments are done on the spot."]
+];
+const quotes=[
+ ["I've had my Eid suits made here for six years. They already have my measurements, so I just drop the fabric off.","Imran S.","Regular customer"],
+ ["They made my wedding sherwani and my brothers' waistcoats. Everything fitted at the first trial.","Bilal A.","Wedding order"],
+ ["I bring all three of my children's uniforms here. Each child has their own sizes on record, so nothing gets mixed up.","Sana K.","Family customer"]
+];
+const hours=[["Mon – Thu","10:00 am – 9:00 pm"],["Friday","10:00 am – 1:00 pm, 3:00 – 9:00 pm"],["Saturday","10:00 am – 9:00 pm"],["Sunday","Closed"]];
+const $=id=>document.getElementById(id);
+$('svc').innerHTML=services.map(([t,d,tags])=>`<article><h3>${t}</h3><p>${d}</p><ul>${tags.map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('');
+$('steps').innerHTML=steps.map(([t,d],i)=>`<li><span class="n">${i+1}</span><h3>${t}</h3><p>${d}</p></li>`).join('');
+$('quotes').innerHTML=quotes.map(([q,n,r])=>`<figure><blockquote>&ldquo;${q}&rdquo;</blockquote><figcaption><b>${n}</b>${r}</figcaption></figure>`).join('');
+$('hours').innerHTML=hours.map(([d,h])=>`<div><span>${d}</span><span>${h}</span></div>`).join('');
+$('f-svc').innerHTML=services.map(([t])=>`<option>${t}</option>`).join('')+'<option>Just a fitting</option>';
+$('yr').textContent=new Date().getFullYear();
+const now=new Date(),pad=n=>String(n).padStart(2,'0');
+$('f-date').min=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+
+const head=$('top'),menu=$('menu');
+menu.addEventListener('click',()=>{const o=head.classList.toggle('open');menu.setAttribute('aria-expanded',o);menu.setAttribute('aria-label',o?'Close menu':'Open menu')});
+document.querySelectorAll('.links a').forEach(a=>a.addEventListener('click',()=>{head.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
+
+const form=$('book'),done=$('done'),wa=$('wa');
+const msg=()=>{const f=form.elements;return `Hello, I'd like to book an appointment.\nName: ${f.name.value}\nPhone: ${f.phone.value}\nService: ${f.svc.value}\nDate: ${f.date.value}`+(f.note.value?`\nNote: ${f.note.value}`:'')};
+form.addEventListener('input',()=>{wa.href='https://wa.me/923000000000?text='+encodeURIComponent(msg())});
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const bad=[...form.querySelectorAll('[required]')].find(i=>!i.value.trim());
+ if(bad){done.textContent='Please fill in your name, phone and a preferred date.';done.classList.add('show');bad.focus();return}
+ const d=new Date(form.elements.date.value+'T00:00');
+ done.textContent=`Thank you, ${form.elements.name.value}. Your request for ${form.elements.svc.value.toLowerCase()} on ${d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} is ready. Tap "Message us on WhatsApp" to send it to the shop.`;
+ done.classList.add('show');
+});
+}
+</script>
+</body>
+</html>

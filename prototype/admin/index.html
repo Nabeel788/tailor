@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tailor House admin</title>
+<meta name="claude:search" content="A clickable prototype of the admin portal for a small tailoring shop. The owner sees today's orders and balances, manages customers with family members and their own measurements, creates orders with agreed prices and advances, previews thermal measurement slips and receipts, and manages staff, printers and measurement templates. Calm ivory and olive point-of-sale style with a sidebar on desktop and a bottom tab bar on phones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F7F5F0,#1B1D19);--soft:light-dark(#EFEBE3,#22251F);--panel:light-dark(#FFFFFF,#23261F);
+--ink:light-dark(#242722,#ECE8DF);--mute:light-dark(#62675C,#A9AE9F);--line:light-dark(#E2DCD0,#363A31);
+--olive:light-dark(#465746,#9DB092);--olive-ink:light-dark(#fff,#151813);--tint:light-dark(#E9EDE4,#2B3328);
+--side:light-dark(#242722,#141612);--warn:light-dark(#9A4A33,#E39A80);
+--serif:"Cormorant Garamond",Georgia,serif;--sans:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.15}
+h1{font:600 clamp(28px,3vw,34px)/1.1 var(--serif)}
+h2{font-size:16px;font-weight:700}
+h3{font-size:15px;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:13px}.num{font-variant-numeric:tabular-nums}.right{text-align:right}
+.warn{color:var(--warn)}
+
+/* shell */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);color:#D9DCD2;position:sticky;top:0;height:100vh;overflow:auto;padding:20px 12px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 10px;font:600 22px var(--serif);color:#fff;text-decoration:none}
+.side nav{display:grid;gap:2px}
+.side .grp{font-size:12px;color:#8E9486;padding:14px 12px 6px}
+.side a.nav{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:4px;text-decoration:none;font-weight:500}
+.side a.nav:hover{background:#ffffff12}
+.side a.nav.on{background:#ffffff1c;color:#fff}
+.side a.nav.on svg{color:#B9C7AE}
+.side .me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px;border-top:1px solid #ffffff1a;font-size:13px}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.main{padding:28px clamp(16px,3vw,40px) 64px;max-width:1320px;width:100%}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.top .sub{color:var(--mute);margin-top:6px}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:6px}.crumb a{text-decoration:none}.crumb a:hover{text-decoration:underline}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.tabbar{display:none}
+.mtop{display:none}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid var(--line);background:var(--panel);border-radius:4px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--olive);border-color:var(--olive);color:var(--olive-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.btn.link{border:0;background:none;padding:0 4px;min-height:34px;color:var(--olive)}
+.btn.danger{color:var(--warn)}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 12px;min-height:44px;width:100%;font-size:16px}
+textarea{min-height:72px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--olive);outline-offset:-1px;border-color:var(--olive)}
+label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.search{position:relative;max-width:420px;flex:1;display:block}
+.search input{padding-left:38px}
+.search svg{position:absolute;left:12px;top:13px;color:var(--mute)}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.pill{flex:none;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.pill b{font-weight:600;color:var(--mute)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.pill.on b{color:inherit;opacity:.7}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:9px 16px;cursor:pointer;font-weight:600;min-height:40px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.switch{width:44px;height:26px;border-radius:13px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--olive)}.switch.on::after{left:21px}
+
+/* panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.pb{padding:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.grid2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.stackv{display:grid;gap:20px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border:1px solid var(--line);border-radius:6px;background:var(--panel);margin-bottom:20px}
+.figs a{padding:16px 18px;text-decoration:none;border-right:1px solid var(--line);display:grid;gap:4px}
+.figs a:last-child{border-right:0}
+.figs a:hover{background:var(--soft)}
+.figs span{font-size:13px;color:var(--mute);font-weight:500}
+.figs b{font:600 30px/1 var(--serif)}
+.figs b.money{font:700 20px/1.4 var(--sans)}
+
+/* tables */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:600;color:var(--mute);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num,td.right{white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.go{cursor:pointer}tr.go:hover td{background:var(--soft)}
+.who b{display:block}
+.who .mute{font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px 3px 8px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;background:var(--panel)}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:3px;background:var(--soft);margin:2px 4px 2px 0;white-space:nowrap}
+.av{width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--olive);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.empty{padding:28px 18px;text-align:center;color:var(--mute)}
+
+/* bars */
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 36px;gap:12px;align-items:center;padding:8px 0}
+.bar .t{height:10px;background:var(--soft);border-radius:2px;display:flex;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--c)}
+
+/* customer profile */
+.prof{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
+.mem{display:flex;gap:12px;align-items:center;padding:12px 14px;border:0;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;border-left:3px solid transparent;text-align:left}
+.mem:hover{background:var(--soft)}
+.mem.on{background:var(--tint);border-left-color:var(--olive)}
+.mem small{display:block;color:var(--mute);font-size:12px}
+.memhead{display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;padding:18px;border-bottom:1px solid var(--line);background:var(--tint);border-radius:6px 6px 0 0}
+.memhead .nm{font:600 28px/1 var(--serif)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:18px}
+.mcard{border:1px solid var(--line);border-radius:6px}
+.mcard .h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);gap:8px}
+.mcard dl{margin:0;display:grid;grid-template-columns:1fr auto;padding:6px 14px 10px}
+.mcard dt,.mcard dd{margin:0;padding:5px 0;border-bottom:1px dashed var(--line)}
+.mcard dd{font-weight:700;text-align:right}
+.mcard dt:nth-last-of-type(1),.mcard dd:last-of-type{border:0}
+.mcard .f{display:flex;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);align-items:center}
+.kv{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px 12px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+
+/* order */
+.steps{display:grid;gap:0;padding:6px 0}
+.st{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;position:relative;padding-bottom:18px}
+.st:last-child{padding-bottom:0}
+.st::before{content:"";position:absolute;left:13px;top:26px;bottom:0;width:2px;background:var(--line)}
+.st:last-child::before{display:none}
+.st .d{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.st.done .d{background:var(--olive);border-color:var(--olive);color:var(--olive-ink)}
+.st.now .d{border-color:var(--olive);box-shadow:0 0 0 4px var(--tint)}
+.st.done::before{background:var(--olive)}
+.st b{display:block}
+.sum{display:grid;gap:8px}
+.sum div{display:flex;justify-content:space-between;gap:12px}
+.sum .tot{font-size:18px;font-weight:700;padding-top:10px;border-top:1px solid var(--line)}
+.sum .bal{font-size:18px;font-weight:700;color:var(--warn)}
+.sum .bal.ok{color:var(--olive)}
+.forbox{display:flex;gap:14px;align-items:center;padding:16px 18px;background:var(--tint);border-bottom:1px solid var(--line)}
+.forbox .nm{font:600 26px/1 var(--serif)}
+
+/* new order */
+.wiz{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.sec{border-bottom:1px solid var(--line);padding:20px}
+.sec:last-child{border:0}
+.sec h2{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sec h2 .n{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:12px}
+.sec.off{opacity:.45;pointer-events:none}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.pick button{text-align:left;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px;cursor:pointer;display:grid;gap:2px;min-height:72px}
+.pick button:hover{border-color:var(--mute)}
+.pick button.on{border:2px solid var(--olive);background:var(--tint);padding:13px}
+.pick button b{font-size:16px}
+.confirm{margin-top:12px;padding:12px 14px;border-left:3px solid var(--olive);background:var(--tint);font-size:14px}
+.res{border:1px solid var(--line);border-radius:6px;margin-top:8px;max-height:280px;overflow:auto}
+.res button{display:flex;width:100%;gap:12px;align-items:center;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:var(--panel);cursor:pointer;text-align:left}
+.res button:hover{background:var(--soft)}
+.item{display:grid;grid-template-columns:minmax(0,1.4fr) 80px 120px 110px 40px;gap:10px;align-items:end;padding:12px 0;border-bottom:1px dashed var(--line)}
+.item .ins{grid-column:1/-2}
+.item .amt{font-weight:700;padding-bottom:11px}
+.iconbtn{width:40px;height:44px;border:1px solid var(--line);background:var(--panel);border-radius:4px;cursor:pointer;display:grid;place-items:center;color:var(--mute)}
+.iconbtn:hover{color:var(--warn);border-color:var(--warn)}
+.sticky{position:sticky;top:20px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+
+/* thermal paper */
+.paperwrap{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:32px 16px;display:flex;justify-content:center}
+.paper{background:#fff;color:#111;width:302px;padding:18px 16px 22px;font:13px/1.4 "Courier New",ui-monospace,monospace;box-shadow:0 1px 0 #0000000d}
+.paper.w58{width:220px;font-size:12px}
+.paper .c{text-align:center}
+.paper hr{border:0;border-top:1px dashed #111;margin:10px 0}
+.paper .big{font:700 22px/1.1 var(--sans);text-align:center;letter-spacing:.02em}
+.paper .xl{font:800 26px/1.1 var(--sans);text-align:center;text-transform:uppercase}
+.paper .row{display:flex;justify-content:space-between;gap:8px}
+.paper table td{padding:3px 0;border:0;font-size:inherit}
+.paper .meas td{font-size:16px;padding:4px 0;border-bottom:1px dotted #999}
+.paper .meas td:last-child{text-align:right;font-weight:700}
+.paper .box{border:2px solid #111;padding:8px;margin:8px 0}
+
+/* modal + toast */
+#modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+#modal.show{display:flex}
+#modal>.box{background:var(--bg);border-radius:8px;width:min(560px,100%);max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--line)}
+#modal .mh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+#modal form{padding:20px;display:grid;gap:14px}
+#modal .mf{display:flex;justify-content:flex-end;gap:8px;padding-top:6px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:6px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:calc(100% - 32px)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.note{font-size:13px;color:var(--mute)}
+.fieldrow{display:grid;grid-template-columns:34px minmax(0,1fr) 120px 84px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.fieldrow .mv{display:flex;flex-direction:column}
+.fieldrow .mv button{border:0;background:none;cursor:pointer;color:var(--mute);height:18px;line-height:1}
+.fieldrow .mv button:hover{color:var(--ink)}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:6px;cursor:pointer;background:var(--panel)}
+.opt.on{border:2px solid var(--olive);padding:13px;background:var(--tint)}
+.opt input{width:18px;height:18px;min-height:0;margin-top:2px;accent-color:var(--olive)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--olive);margin-right:6px}
+
+/* print sheet */
+.pstat{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pprev{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;justify-items:center;gap:12px;max-height:46vh;overflow:auto}
+.pprev .paper{transform-origin:top center}
+.pdone{display:grid;justify-items:center;gap:10px;text-align:center;padding:20px 0}
+.pdone .ok{width:56px;height:56px;border-radius:50%;background:var(--olive);color:var(--olive-ink);display:grid;place-items:center}
+.pdone .ok .ico{width:28px;height:28px}
+.mbar{display:none}
+@media(max-width:480px){.pprev{padding:12px 4px}.pprev .paper{zoom:.82}}
+.paper.w58 .xl{font-size:20px}.paper.w58 .big{font-size:18px}.paper.w58 .meas td{font-size:14px}
+
+/* responsive */
+@media(max-width:1100px){.grid2,.wiz{grid-template-columns:1fr}.sticky{position:static}
+ .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:0;margin:16px -16px 0;padding:12px 16px;background:var(--panel);border-top:1px solid var(--line);z-index:20}
+ .mbar b{display:block;font-size:18px}.mbar .btn{min-height:48px;flex:none}}
+@media(max-width:900px){
+ .app{grid-template-columns:1fr}
+ .side{display:none}
+ .mtop{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:var(--side);color:#fff;position:sticky;top:0;z-index:30}
+ .mtop .brand{padding:0;font-size:20px}
+ .main{padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:30}
+ .tabbar a,.tabbar button{display:grid;justify-items:center;gap:3px;padding:9px 0 8px;font-size:11px;font-weight:600;color:var(--mute);text-decoration:none;border:0;background:none;cursor:pointer}
+ .tabbar .on{color:var(--olive)}
+ .tabbar .plus span{width:44px;height:44px;border-radius:50%;background:var(--olive);color:var(--olive-ink);display:grid;place-items:center;margin-top:-18px;border:4px solid var(--panel)}
+ .prof,.grid2e{grid-template-columns:1fr}
+ #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ .mbar{bottom:calc(62px + env(safe-area-inset-bottom))}
+ .btn.sm{min-height:40px}
+ .pill{padding:9px 14px}
+ .figs a{border-bottom:1px solid var(--line)}
+}
+@media(max-width:640px){
+ .top .acts{width:100%}.top .acts .btn{flex:1 1 140px}
+ .item{grid-template-columns:minmax(0,1fr) 70px;}
+ .item .g{grid-column:1/-1}.item .ins{grid-column:1/-1}.item .amt{padding-bottom:0}
+ .row2{grid-template-columns:1fr}
+ .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fieldrow{grid-template-columns:30px minmax(0,1fr) 84px}.fieldrow .key{display:none}
+ .stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--line)}.stack tr:last-child{border:0}
+ .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}
+ .stack td:empty{display:none}.stack td.first{padding-inline-start:0}.stack td.first::before{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="mtop"><a class="brand" href="#dashboard">The Tailor House</a><span class="small" style="opacity:.75">Owner</span></div>
+<div class="app">
+ <aside class="side" aria-label="Admin navigation">
+  <a class="brand" href="#dashboard"><svg class="ico" viewBox="0 0 28 28" style="width:24px;height:24px"><circle cx="7" cy="20" r="4"/><circle cx="21" cy="20" r="4"/><path d="M10 17 22 3M18 17 6 3"/></svg>The Tailor House</a>
+  <nav id="sidenav"></nav>
+  <div class="me"><span class="av">MS</span><div><b style="color:#fff;display:block">Master Saleem</b><span style="opacity:.7">Owner</span></div></div>
+ </aside>
+ <main class="main" id="view"><p class="mute">Loading the admin portal…</p></main>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+<div id="modal" role="dialog" aria-modal="true"><div class="box"><div class="mh"><h2 id="mt"></h2><button class="btn sm" data-act="close">Close</button></div><form id="mf"></form></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ---------- icons ---------- */
+const I={
+ dash:'<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.2 2.4 3.5 5.2"/>',
+ orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ pay:'<rect x="3" y="6" width="18" height="12" rx="1"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/>',
+ staff:'<circle cx="12" cy="7" r="3.5"/><path d="M5 21c.7-4.2 3.4-6.5 7-6.5s6.3 2.3 7 6.5"/>',
+ rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ tape:'<circle cx="10" cy="12" r="7"/><circle cx="10" cy="12" r="2"/><path d="M17 12h5v5h-8"/>',
+ print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',
+ shop:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ check:'<path d="m5 12 5 5 9-10"/>',
+ wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/>'
+};
+const ico=(n,s='')=>`<svg class="ico" viewBox="0 0 24 24" ${s}>${I[n]}</svg>`;
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'Rs '+Math.round(n).toLocaleString('en-PK');
+const T=new Date();T.setHours(0,0,0,0);
+const day=(n,h=11,m=0)=>{const d=new Date(T);d.setDate(d.getDate()+n);d.setHours(h,m);return d.getTime()};
+const fd=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const fdl=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const ft=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true});
+const isoDay=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+const ini=s=>s.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const r25=v=>Math.round(v*4)/4;
+const fmtM=v=>{const w=Math.floor(v),f=v-w;return w+(f===.25?'¼':f===.5?'½':f===.75?'¾':'')};
+let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)};
+
+/* ---------- data (sample) ---------- */
+const STAGES=['Pending','Cutting','Stitching','Ready','Delivered'];
+const SC={Pending:'#A5AD99',Cutting:'#B98B4E',Stitching:'#5E7A8C',Ready:'#4E7A4E',Delivered:'#8A8A82',Cancelled:'#A4553F'};
+const chip=s=>`<span class="chip" style="--c:${SC[s]}"><i></i>${s}</span>`;
+const S={
+ shop:{name:'The Tailor House',phone:'+92 300 0000000',address:'Shop 12, Main Bazaar, Your City',prefix:'TH-',footer:'Please bring this receipt when collecting. Thank you!'},
+ unit:'in',
+ printer:{paper:80,conn:'bt',status:'connected',device:'BT-Printer-80',copies:1,autoSlip:true},
+ garments:[
+  {id:'kameez',name:'Kameez / Shirt',fields:['Length','Chest','Waist','Daman (hip)','Shoulder','Sleeve','Collar','Armhole','Cuff']},
+  {id:'shalwar',name:'Shalwar',fields:['Length','Waist','Hip','Paincha (bottom)']},
+  {id:'trouser',name:'Trouser / Pant',fields:['Waist','Seat','Thigh','Knee','Length','Inseam','Bottom']},
+  {id:'waistcoat',name:'Waistcoat',fields:['Length','Chest','Waist','Shoulder','Collar']},
+  {id:'sherwani',name:'Sherwani / Prince coat',fields:['Length','Chest','Waist','Hip','Shoulder','Sleeve','Collar']}
+ ],
+ staff:[
+  {id:'s1',name:'Rashid Ali',role:'Master cutter',phone:'0300 0000011',active:true},
+  {id:'s2',name:'Naveed Akhtar',role:'Stitching',phone:'0300 0000012',active:true},
+  {id:'s3',name:'Asif Mehmood',role:'Stitching',phone:'0300 0000013',active:true},
+  {id:'s4',name:'Kamran Javed',role:'Counter & alterations',phone:'0300 0000014',active:true},
+  {id:'s5',name:'Tariq Hussain',role:'Stitching',phone:'0300 0000015',active:false}
+ ],
+ customers:[],orders:[],sel:{},draft:null,ofilter:'All',cq:'',oq:'',gsel:'kameez',slipItem:0
+};
+const BASE={
+ m:{kameez:[40,42,40,44,18,24,15.5,10,9.5],shalwar:[39,38,44,8],trouser:[41,40,24,18,41,31,15],waistcoat:[27,42,40,17,15.5],sherwani:[42,42,40,44,18,24.5,15.5]},
+ f:{kameez:[42,36,32,40,14.5,21,13.5,8.5,8],shalwar:[38,34,42,7.5],trouser:[39,38,22,16,39,29,13]},
+ c:{kameez:[28,28,26,30,12,16,12,7,7],shalwar:[27,26,30,6],trouser:[30,28,17,13,30,23,11],waistcoat:[19,28,26,12,12]}
+};
+const prof=(k,f,gs,ago)=>Object.fromEntries(gs.map(g=>[g,{v:Object.fromEntries(S.garments.find(x=>x.id===g).fields.map((n,i)=>[n,r25(BASE[k][g][i]*f)])),at:day(-ago)}]));
+let mid=1;const M=(name,rel,k,f,gs,ago)=>({id:'m'+mid++,name,rel,p:prof(k,f,gs,ago)});
+S.customers=[
+ {id:'c1',name:'Ahmed Khan',phone:'0300 0000101',address:'House 4, Street 9, Model Town',notes:'Prefers loose fit on kameez. Collar always band style.',since:day(-1460),members:[M('Ahmed Khan','Self','m',1.02,['kameez','shalwar','waistcoat'],40),M('Ayesha Ahmed','Wife','f',1,['kameez','shalwar'],60),M('Hamza Ahmed','Son, 12','c',1.12,['kameez','shalwar','trouser'],12),M('Zara Ahmed','Daughter, 8','c',.9,['kameez','shalwar'],90)]},
+ {id:'c2',name:'Muhammad Bilal',phone:'0300 0000102',address:'Flat 3B, Gulberg Heights',notes:'Wedding in January. Sherwani trial booked.',since:day(-300),members:[M('Muhammad Bilal','Self','m',.98,['kameez','shalwar','sherwani','waistcoat'],5),M('Usman Bilal','Brother','m',1.04,['kameez','shalwar','waistcoat'],5)]},
+ {id:'c3',name:'Sana Kiran',phone:'0300 0000103',address:'House 22, Canal View',notes:'Three children, school uniforms every April.',since:day(-900),members:[M('Sana Kiran','Self','f',1.02,['kameez','shalwar'],30),M('Ali Kiran','Son, 13','c',1.18,['kameez','trouser'],30),M('Fatima Kiran','Daughter, 10','c',1,['kameez','shalwar'],30),M('Hassan Kiran','Son, 7','c',.86,['kameez','trouser'],30)]},
+ {id:'c4',name:'Imran Siddiqui',phone:'0300 0000104',address:'Street 3, Officers Colony',notes:'',since:day(-2200),members:[M('Imran Siddiqui','Self','m',1.06,['kameez','shalwar','trouser'],200),M('Faisal Imran','Son','m',.96,['kameez','shalwar'],200)]},
+ {id:'c5',name:'Rizwan Ahmed',phone:'0300 0000105',address:'Main Road, Near Jamia Masjid',notes:'Pays on collection.',since:day(-120),members:[M('Rizwan Ahmed','Self','m',1,['kameez','shalwar'],120)]},
+ {id:'c6',name:'Nadia Hussain',phone:'0300 0000106',address:'House 7, Faisal Town',notes:'',since:day(-500),members:[M('Nadia Hussain','Self','f',.97,['kameez','shalwar','trouser'],45),M('Mariam Hussain','Mother','f',1.08,['kameez','shalwar'],45)]},
+ {id:'c7',name:'Kashif Mehmood',phone:'0300 0000107',address:'Shop 4, Cloth Market',notes:'Son is also called Ahmed. Check father name.',since:day(-700),members:[M('Kashif Mehmood','Self','m',1.08,['kameez','shalwar','waistcoat'],20),M('Ahmed Kashif','Son, 15','m',.9,['kameez','shalwar'],20)]},
+ {id:'c8',name:'Farhan Qureshi',phone:'0300 0000108',address:'Block C, Johar Town',notes:'',since:day(-15),members:[M('Farhan Qureshi','Self','m',1,['kameez','shalwar','trouser'],15)]}
+];
+const mem=(cid,mid)=>S.customers.find(c=>c.id===cid).members.find(m=>m.id===mid);
+const cus=cid=>S.customers.find(c=>c.id===cid);
+const stf=id=>S.staff.find(s=>s.id===id);
+const gname=id=>S.garments.find(g=>g.id===id)?.name||id;
+
+let ono=1031;
+const O=(c,mi,items,created,due,staff,stage,pays,note='')=>{
+ const cc=S.customers[c],m=cc.members[mi],i=STAGES.indexOf(stage);
+ const hist=[{s:'Pending',at:day(created,10,30),by:'Master Saleem'}];
+ const sid=['s1','s1','s2','s3','s4'];
+ for(let k=1;k<=Math.max(i,0);k++)hist.push({s:STAGES[k],at:Math.min(day(created+k*2,12+k,15),day(0,9+k,20)),by:stf(k===1?'s1':staff).name});
+ if(stage==='Cancelled')hist.push({s:'Cancelled',at:day(created+1,15),by:'Master Saleem'});
+ return {no:S.shop.prefix+(ono++),cid:cc.id,mid:m.id,items:items.map(([g,q,p,n])=>({g,q,p,n:n||''})),created:day(created,10,30),due:day(due,18),staff,stage,hist,pays:pays.map(([a,d,meth])=>({a,at:day(d,d===0?13:11,d===0?40:0),meth:meth||'Cash',by:'Master Saleem'})),note};
+};
+S.orders=[
+ O(0,0,[['kameez',2,1500,'Band collar, 2 pockets'],['shalwar',2,500]],-9,1,'s2','Stitching',[[2000,-9]]),
+ O(0,2,[['kameez',1,1000,'Eid style, light embroidery on collar'],['trouser',1,900]],-6,3,'s3','Cutting',[[1000,-6]]),
+ O(1,0,[['sherwani',1,9000,'Ivory raw silk, gold buttons. Trial 2 days before.'],['waistcoat',1,2500]],-12,8,'s1','Stitching',[[5000,-12],[2000,-3,'JazzCash']]),
+ O(1,1,[['waistcoat',1,2200,'Same fabric as groom'],['kameez',1,1400],['shalwar',1,500]],-12,8,'s3','Cutting',[[2000,-12]]),
+ O(2,1,[['kameez',2,900,'White school shirt'],['trouser',2,900,'Grey school trouser']],-8,0,'s2','Ready',[[1500,-8],[1000,-1]]),
+ O(2,3,[['kameez',2,800,'White school shirt'],['trouser',2,800]],-8,0,'s2','Ready',[[1000,-8]]),
+ O(3,0,[['kameez',1,1600],['shalwar',1,500]],-4,4,'s3','Pending',[[500,-4]]),
+ O(4,0,[['kameez',3,1200,'Plain, 1 pocket'],['shalwar',3,450]],-14,-2,'s2','Delivered',[[2000,-14],[2950,-2]]),
+ O(5,0,[['kameez',1,1800,'Lace on sleeves, lining'],['shalwar',1,600]],-3,5,'s4','Pending',[[0,-3]]),
+ O(5,1,[['kameez',1,1500,'Long length, loose'],['shalwar',1,550]],-5,2,'s2','Stitching',[[1000,-5,'EasyPaisa']]),
+ O(6,1,[['kameez',1,1000],['shalwar',1,400]],-7,-1,'s3','Ready',[[1400,-7]]),
+ O(6,0,[['waistcoat',1,2500,'Black, 5 buttons']],-2,6,'s1','Pending',[[1000,0]]),
+ O(7,0,[['kameez',2,1500],['shalwar',2,500],['trouser',1,1200,'Alteration: shorten 1 inch']],0,7,'s1','Pending',[[2500,0]]),
+ O(3,1,[['kameez',1,1500]],-20,-12,'s3','Cancelled',[[0,-20]],'Customer cancelled, fabric returned.'),
+ O(0,1,[['kameez',1,1700,'Boat neck, side slits'],['shalwar',1,500]],-16,-6,'s2','Delivered',[[2200,-16]])
+];
+const tot=o=>o.items.reduce((s,i)=>s+i.q*i.p,0);
+const paid=o=>o.pays.reduce((s,p)=>s+p.a,0);
+const bal=o=>o.stage==='Cancelled'?0:tot(o)-paid(o);
+const ord=no=>S.orders.find(o=>o.no===no);
+const forLine=o=>{const c=cus(o.cid),m=mem(o.cid,o.mid);return `<span class="who"><b>${esc(m.name)}</b><span class="mute">${m.rel==='Self'?'Customer':esc(m.rel)+' · '+esc(c.name)}</span></span>`};
+const itemsLine=o=>o.items.map(i=>`${i.q} × ${esc(gname(i.g).split(' /')[0])}`).join(', ');
+const open=o=>!['Delivered','Cancelled'].includes(o.stage);
+
+/* ---------- nav ---------- */
+const NAV=[
+ ['Daily work',[['dashboard','Dashboard','dash'],['new-order','New order','plus'],['orders','Orders','orders'],['customers','Customers','users'],['payments','Payments','pay']]],
+ ['Shop',[['staff','Staff','staff'],['reports','Reports','rep'],['measurements','Measurement settings','tape'],['printer','Printer','print'],['shop-settings','Shop settings','shop']]]
+];
+const routeKey=()=>(location.hash.slice(1)||'dashboard');
+const section=k=>k.startsWith('customer')?'customers':k.startsWith('order-')||k.startsWith('slip')||k.startsWith('receipt')?'orders':k;
+function renderNav(){
+ const k=section(routeKey());
+ $('sidenav').innerHTML=NAV.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([id,l,i])=>`<a class="nav${k===id?' on':''}" href="#${id}">${ico(i)}${l}</a>`).join('')).join('');
+ const tb=[['dashboard','Home','dash'],['orders','Orders','orders'],['new-order','New','plus'],['customers','Customers','users']];
+ const inMore=!tb.some(t=>t[0]===k);
+ $('tabbar').innerHTML=tb.map(([id,l,i])=>id==='new-order'?`<a class="plus${k===id?' on':''}" href="#new-order"><span>${ico('plus')}</span>${l}</a>`:`<a class="${k===id?'on':''}" href="#${id}">${ico(i)}${l}</a>`).join('')+`<button class="${inMore?'on':''}" data-act="more">${ico('more')}More</button>`;
+}
+const top=(title,sub,acts='',crumb='')=>`<div class="top"><div>${crumb?`<div class="crumb">${crumb}</div>`:''}<h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div><div class="acts">${acts}</div></div>`;
+
+/* ---------- dashboard ---------- */
+function vDashboard(){
+ const o=S.orders,c=s=>o.filter(x=>x.stage===s).length;
+ const todayPays=o.flatMap(x=>x.pays).filter(p=>sameDay(p.at,T)&&p.a>0).reduce((s,p)=>s+p.a,0);
+ const out=o.filter(open).reduce((s,x)=>s+bal(x),0);
+ const todayN=o.filter(x=>sameDay(x.created,T)).length;
+ const due=o.filter(x=>open(x)&&x.stage!=='Ready'&&x.due<=day(3,23)).sort((a,b)=>a.due-b.due);
+ const ready=o.filter(x=>x.stage==='Ready');
+ const act=S.staff.filter(s=>s.active);
+ const load=act.map(s=>({s,n:STAGES.slice(0,3).map(st=>o.filter(x=>x.staff===s.id&&x.stage===st).length)}));
+ const mx=Math.max(1,...load.map(l=>l.n.reduce((a,b)=>a+b,0)));
+ return top('Dashboard',fdl(T)+' · '+S.shop.name,`<a class="btn" href="#customers">${ico('users')}Find customer</a><a class="btn pri" href="#new-order">${ico('plus')}New order</a>`)+
+ `<div class="figs">
+  <a href="#orders"><span>New today</span><b>${todayN}</b></a>
+  <a href="#orders" data-f="Pending"><span>Pending</span><b>${c('Pending')}</b></a>
+  <a href="#orders" data-f="Cutting"><span>Cutting</span><b>${c('Cutting')}</b></a>
+  <a href="#orders" data-f="Stitching"><span>Stitching</span><b>${c('Stitching')}</b></a>
+  <a href="#orders" data-f="Ready"><span>Ready to collect</span><b>${c('Ready')}</b></a>
+  <a href="#payments"><span>Collected today</span><b class="money num">${rs(todayPays)}</b></a>
+  <a href="#payments"><span>Outstanding</span><b class="money num warn">${rs(out)}</b></a>
+ </div>
+ <div class="grid2">
+  <div class="panel"><div class="ph"><h2>Due in the next 3 days</h2><a class="btn link" href="#orders">All orders</a></div>
+   ${due.length?`<div class="tw"><table class="stack"><thead><tr><th>Order</th><th>For</th><th>Stage</th><th>Due</th><th>With</th><th class="right">Balance</th></tr></thead><tbody>${due.map(x=>`<tr class="go" data-go="order-${x.no}"><td class="first"><b>${x.no}</b><div class="small mute">${itemsLine(x)}</div></td><td data-l="For">${forLine(x)}</td><td data-l="Stage">${chip(x.stage)}</td><td data-l="Due" class="${x.due<day(1)?'warn':''}">${x.due<day(0,23)?'Today':fdl(x.due)}</td><td data-l="With">${esc(stf(x.staff).name.split(' ')[0])}</td><td data-l="Balance" class="right num">${rs(bal(x))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nothing due in the next 3 days.</p>'}
+  </div>
+  <div class="stackv">
+   <div class="panel"><div class="ph"><h2>Ready for collection</h2><span class="mute small">${ready.length} orders</span></div>
+    ${ready.map(x=>`<div class="ph" style="cursor:pointer" data-go="order-${x.no}">${forLine(x)}<div class="right"><b class="num ${bal(x)?'warn':''}">${bal(x)?rs(bal(x))+' due':'Paid'}</b><div class="small mute">${x.no}</div></div></div>`).join('')||'<p class="empty">No orders waiting.</p>'}
+   </div>
+   <div class="panel"><div class="ph"><h2>Staff workload</h2><a class="btn link" href="#staff">Staff</a></div><div class="pb">
+    ${load.map(l=>`<div class="bar"><span>${esc(l.s.name.split(' ')[0])}</span><span class="t">${l.n.map((n,i)=>`<i style="width:${n/mx*100}%;--c:${SC[STAGES[i]]}" title="${STAGES[i]}: ${n}"></i>`).join('')}</span><b class="num right">${l.n.reduce((a,b)=>a+b,0)}</b></div>`).join('')}
+    <p class="small mute" style="margin-top:8px">${STAGES.slice(0,3).map(s=>`<span class="dot" style="background:${SC[s]}"></span>${s}`).join(' &nbsp; ')}</p>
+   </div></div>
+  </div>
+ </div>
+ <p class="note" style="margin-top:20px">All names, numbers and orders in this prototype are sample data.</p>`;
+}
+
+/* ---------- customers ---------- */
+function custRows(){
+ const q=S.cq.toLowerCase().trim();
+ const list=S.customers.filter(c=>!q||[c.name,c.phone.replace(/\s/g,''),c.phone,...c.members.map(m=>m.name)].some(v=>v.toLowerCase().includes(q)));
+ return list.map(c=>{const os=S.orders.filter(o=>o.cid===c.id);const b=os.filter(open).reduce((s,o)=>s+bal(o),0);
+  return `<tr class="go" data-go="customer-${c.id}"><td class="first"><div style="display:flex;gap:12px;align-items:center"><span class="av">${ini(c.name)}</span><span class="who"><b>${esc(c.name)}</b><span class="mute">${esc(c.phone)}</span></span></div></td><td data-l="Family">${c.members.map(m=>`<span class="tag">${esc(m.name.split(' ')[0])}</span>`).join('')}</td><td data-l="Orders" class="num">${os.length}</td><td data-l="Balance" class="num ${b?'warn':''}">${b?rs(b):'–'}</td><td data-l="Since">${new Date(c.since).getFullYear()}</td></tr>`}).join('')||`<tr><td colspan="5" class="empty">No customer matches “${esc(S.cq)}”. <button class="btn link" data-act="add-customer">Add a new customer</button></td></tr>`;
+}
+function vCustomers(){
+ return top('Customers',`${S.customers.length} customers · ${S.customers.reduce((s,c)=>s+c.members.length,0)} family members`,`<button class="btn pri" data-act="add-customer">${ico('plus')}Add customer</button>`)+
+ `<div class="panel"><div class="ph"><label class="search">${ico('search')}<input id="cq" placeholder="Search by name, phone or family member" value="${esc(S.cq)}" autocomplete="off"></label></div>
+ <div class="tw"><table class="stack"><thead><tr><th>Customer</th><th>Family members</th><th>Orders</th><th>Balance</th><th>Since</th></tr></thead><tbody id="crows">${custRows()}</tbody></table></div></div>`;
+}
+function vCustomer(cid){
+ const c=cus(cid);if(!c)return notFound();
+ const m=c.members.find(x=>x.id===S.sel[cid])||c.members[0];S.sel[cid]=m.id;
+ const os=S.orders.filter(o=>o.cid===cid).sort((a,b)=>b.created-a.created);
+ const gs=Object.keys(m.p);
+ const missing=S.garments.filter(g=>!gs.includes(g.id));
+ return top(esc(c.name),esc(c.phone)+' · '+esc(c.address),`<button class="btn" data-act="edit-customer" data-id="${cid}">Edit</button><a class="btn pri" href="#new-order" data-act="order-for" data-c="${cid}" data-m="${m.id}">${ico('plus')}New order for ${esc(m.name.split(' ')[0])}</a>`,'<a href="#customers">Customers</a> /')+
+ (c.notes?`<p class="confirm" style="margin:-8px 0 20px">${esc(c.notes)}</p>`:'')+
+ `<div class="prof">
+  <div class="panel"><div class="ph"><h2>Family members</h2><span class="small mute">${c.members.length}</span></div>
+   ${c.members.map(x=>`<button class="mem${x.id===m.id?' on':''}" data-act="sel-mem" data-c="${cid}" data-m="${x.id}"><span class="av">${ini(x.name)}</span><span><b>${esc(x.name)}</b><small>${esc(x.rel)} · ${Object.keys(x.p).length} garments</small></span></button>`).join('')}
+   <div class="pb"><button class="btn" style="width:100%" data-act="add-member" data-c="${cid}">${ico('plus')}Add family member</button></div>
+  </div>
+  <div class="stackv">
+   <div class="panel">
+    <div class="memhead"><div><div class="small mute" style="margin-bottom:6px">Measurements of</div><div class="nm">${esc(m.name)}</div><div class="small mute" style="margin-top:6px">${esc(m.rel)}${m.rel==='Self'?'':' of '+esc(c.name)}</div></div>
+     <div class="acts">${missing.length?`<select id="addg" aria-label="Add garment measurements" style="width:auto"><option value="">Add garment…</option>${missing.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select>`:''}</div></div>
+    <div class="mgrid">${gs.map(g=>{const p=m.p[g];return `<div class="mcard"><div class="h"><b>${esc(gname(g))}</b><span class="small mute">${S.unit==='in'?'inches':'cm'}</span></div><dl>${Object.entries(p.v).map(([k,v])=>`<dt>${esc(k)}</dt><dd class="num">${S.unit==='in'?fmtM(v):(v*2.54).toFixed(1)}</dd>`).join('')}</dl><div class="f"><span>Updated ${fd(p.at)}</span><span><button class="btn sm" data-act="edit-meas" data-c="${cid}" data-m="${m.id}" data-g="${g}">Edit</button> <button class="btn sm" data-act="meas-slip" data-c="${cid}" data-m="${m.id}" data-g="${g}">${ico('print')}Slip</button></span></div></div>`}).join('')||'<p class="empty">No measurements yet. Choose a garment above to add them.</p>'}</div>
+   </div>
+   <div class="panel"><div class="ph"><h2>Orders</h2><span class="small mute">${os.length} orders for this family</span></div>
+    ${os.length?`<div class="tw"><table class="stack"><thead><tr><th>Order</th><th>For</th><th>Items</th><th>Stage</th><th class="right">Balance</th></tr></thead><tbody>${os.map(o=>`<tr class="go" data-go="order-${o.no}"><td class="first"><b>${o.no}</b><div class="small mute">${fd(o.created)}</div></td><td data-l="For"><b>${esc(mem(o.cid,o.mid).name)}</b></td><td data-l="Items">${itemsLine(o)}</td><td data-l="Stage">${chip(o.stage)}</td><td data-l="Balance" class="right num ${bal(o)?'warn':''}">${bal(o)?rs(bal(o)):'Paid'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No orders yet.</p>'}
+   </div>
+  </div>
+ </div>`;
+}
+
+/* ---------- orders ---------- */
+function orderRows(){
+ const q=S.oq.toLowerCase().trim();
+ const list=S.orders.filter(o=>(S.ofilter==='All'?o.stage!=='Cancelled':o.stage===S.ofilter)&&(!q||[o.no,cus(o.cid).name,mem(o.cid,o.mid).name,cus(o.cid).phone].some(v=>v.toLowerCase().includes(q)))).sort((a,b)=>a.due-b.due);
+ return list.map(o=>`<tr class="go" data-go="order-${o.no}"><td class="first"><b>${o.no}</b><div class="small mute">${itemsLine(o)}</div></td><td data-l="For">${forLine(o)}</td><td data-l="Stage">${chip(o.stage)}</td><td data-l="Due" class="${open(o)&&o.due<day(0,23)&&o.stage!=='Ready'?'warn':''}">${fdl(o.due)}</td><td data-l="With">${esc(stf(o.staff).name)}</td><td data-l="Total" class="right num">${rs(tot(o))}</td><td data-l="Balance" class="right num ${bal(o)?'warn':''}">${bal(o)?rs(bal(o)):'Paid'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No orders here.</td></tr>';
+}
+function vOrders(){
+ const f=['All',...STAGES,'Cancelled'];
+ return top('Orders','Sorted by delivery date',`<a class="btn pri" href="#new-order">${ico('plus')}New order</a>`)+
+ `<div class="panel"><div class="ph" style="flex-wrap:wrap"><div class="pills" id="ofilt">${f.map(s=>`<button class="pill${S.ofilter===s?' on':''}" data-act="ofilter" data-s="${s}">${s}<b>${s==='All'?S.orders.filter(o=>o.stage!=='Cancelled').length:S.orders.filter(o=>o.stage===s).length}</b></button>`).join('')}</div><label class="search">${ico('search')}<input id="oq" placeholder="Order number, name or phone" value="${esc(S.oq)}" autocomplete="off"></label></div>
+ <div class="tw"><table class="stack"><thead><tr><th>Order</th><th>For</th><th>Stage</th><th>Due</th><th>Assigned to</th><th class="right">Total</th><th class="right">Balance</th></tr></thead><tbody id="orows">${orderRows()}</tbody></table></div></div>`;
+}
+function vOrder(no){
+ const o=ord(no);if(!o)return notFound();
+ const c=cus(o.cid),m=mem(o.cid,o.mid),i=STAGES.indexOf(o.stage),b=bal(o);
+ const next=STAGES[i+1];
+ return top(o.no,'Created '+ft(o.created)+' · due '+fdl(o.due),`<button class="btn" data-act="slip" data-no="${o.no}">${ico('print')}Measurement slip</button><button class="btn" data-act="receipt" data-no="${o.no}">${ico('print')}Receipt</button>${o.stage!=='Cancelled'&&b>0?`<button class="btn pri" data-act="pay" data-no="${o.no}">${ico('pay')}Record payment</button>`:''}`,'<a href="#orders">Orders</a> /')+
+ `<div class="grid2"><div class="stackv">
+  <div class="panel"><div class="forbox"><span class="av" style="width:46px;height:46px;font-size:16px">${ini(m.name)}</span><div><div class="small mute">Stitching for</div><div class="nm">${esc(m.name)}</div><div class="small mute" style="margin-top:4px">${esc(m.rel)}${m.rel==='Self'?'':' of '+esc(c.name)} · <a href="#customer-${c.id}" data-act="sel-mem" data-c="${c.id}" data-m="${m.id}">${esc(c.phone)}</a></div></div></div>
+   <div class="tw"><table class="stack"><thead><tr><th>Garment</th><th>Qty</th><th class="right">Price</th><th class="right">Amount</th></tr></thead><tbody>${o.items.map((it,k)=>`<tr><td class="first"><b>${esc(gname(it.g))}</b>${it.n?`<div class="small mute">${esc(it.n)}</div>`:''}<div><button class="btn link small" data-act="slip" data-no="${o.no}" data-i="${k}">Print slip for this item</button></div></td><td data-l="Qty" class="num">${it.q}</td><td data-l="Price" class="right num">${rs(it.p)}</td><td data-l="Amount" class="right num"><b>${rs(it.q*it.p)}</b></td></tr>`).join('')}</tbody></table></div>
+   ${o.note?`<div class="pb"><p class="confirm" style="margin:0">${esc(o.note)}</p></div>`:''}
+  </div>
+  <div class="panel"><div class="ph"><h2>Measurements used</h2><span class="small mute">From ${esc(m.name.split(' ')[0])}'s profile</span></div>
+   <div class="mgrid">${[...new Set(o.items.map(x=>x.g))].map(g=>{const p=m.p[g];return p?`<div class="mcard"><div class="h"><b>${esc(gname(g))}</b><span class="small mute">${fd(p.at)}</span></div><dl>${Object.entries(p.v).map(([k,v])=>`<dt>${esc(k)}</dt><dd class="num">${fmtM(v)}</dd>`).join('')}</dl></div>`:`<div class="mcard"><div class="h"><b>${esc(gname(g))}</b></div><p class="empty warn">No measurements on file.</p></div>`}).join('')}</div>
+  </div>
+ </div>
+ <div class="stackv">
+  <div class="panel"><div class="ph"><h2>Payment</h2>${b>0?`<span class="chip" style="--c:${SC.Cancelled}"><i></i>Balance due</span>`:`<span class="chip" style="--c:${SC.Ready}"><i></i>Paid</span>`}</div><div class="pb sum">
+   <div class="tot"><span>Total</span><span class="num">${rs(tot(o))}</span></div>
+   ${o.pays.filter(p=>p.a>0).map(p=>`<div class="small"><span class="mute">${ft(p.at)} · ${esc(p.meth)}</span><span class="num">− ${rs(p.a)}</span></div>`).join('')||'<div class="small mute">No advance taken</div>'}
+   <div class="bal ${b>0?'':'ok'}" style="padding-top:10px;border-top:1px solid var(--line)"><span>Remaining</span><span class="num">${rs(b)}</span></div>
+  </div></div>
+  <div class="panel"><div class="ph"><h2>Progress</h2>${chip(o.stage)}</div><div class="pb">
+   <div class="steps">${(o.stage==='Cancelled'?[...STAGES.slice(0,o.hist.length-1),'Cancelled']:STAGES).map((s,k)=>{const h=o.hist.find(x=>x.s===s);const done=!!h;const now=s===o.stage;return `<div class="st ${done?'done':''} ${now?'now':''}"><span class="d">${done?ico('check','style="width:14px;height:14px"'):''}</span><div><b>${s}</b><div class="small mute">${h?ft(h.at)+' · '+esc(h.by):'Not yet'}</div></div></div>`}).join('')}</div>
+   ${open(o)?`<div style="display:grid;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
+    <label class="f">Assigned to<select id="reassign" data-no="${o.no}">${S.staff.filter(s=>s.active||s.id===o.staff).map(s=>`<option value="${s.id}"${s.id===o.staff?' selected':''}>${esc(s.name)} · ${esc(s.role)}</option>`).join('')}</select></label>
+    <button class="btn dark" data-act="advance" data-no="${o.no}">Move to ${next}</button>
+    <button class="btn link danger" data-act="cancel" data-no="${o.no}">Cancel order</button></div>`:''}
+  </div></div>
+ </div></div>`;
+}
+
+/* ---------- new order ---------- */
+const newDraft=(cid,mid)=>({cid:cid||null,mid:mid||null,q:'',items:[{g:'kameez',q:1,p:'',n:''}],due:isoDay(day(7)),staff:'s1',adv:'',meth:'Cash'});
+function vNewOrder(){
+ const d=S.draft||(S.draft=newDraft());
+ const c=d.cid&&cus(d.cid),m=c&&d.mid&&mem(d.cid,d.mid);
+ const total=d.items.reduce((s,i)=>s+(+i.q||0)*(+i.p||0),0),adv=+d.adv||0;
+ const q=d.q.toLowerCase().trim();
+ const res=q?S.customers.filter(x=>[x.name,x.phone,x.phone.replace(/\s/g,''),...x.members.map(y=>y.name)].some(v=>v.toLowerCase().includes(q))).slice(0,6):[];
+ return top('New order','Choose who the clothes are for, then add the garments and agreed prices.','','<a href="#orders">Orders</a> /')+
+ `<div class="wiz"><div class="panel">
+  <div class="sec"><h2><span class="n">1</span>Customer</h2>
+   ${c?`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div style="display:flex;gap:12px;align-items:center"><span class="av">${ini(c.name)}</span><span class="who"><b>${esc(c.name)}</b><span class="mute">${esc(c.phone)}</span></span></div><button class="btn sm" data-act="d-clear">Change customer</button></div>`:
+   `<label class="search" style="max-width:none">${ico('search')}<input id="dq" placeholder="Type a name or phone number" value="${esc(d.q)}" autocomplete="off"></label>
+    <div id="dres">${res.length?`<div class="res">${res.map(x=>`<button data-act="d-cust" data-c="${x.id}"><span class="av">${ini(x.name)}</span><span class="who"><b>${esc(x.name)}</b><span class="mute">${esc(x.phone)} · ${x.members.length} members</span></span></button>`).join('')}</div>`:q?`<p class="note" style="margin-top:10px">No match. <button class="btn link" data-act="add-customer">Add “${esc(d.q)}” as a new customer</button></p>`:'<p class="note" style="margin-top:10px">Recent: '+S.customers.slice(0,3).map(x=>`<button class="btn link" data-act="d-cust" data-c="${x.id}">${esc(x.name)}</button>`).join('')+'</p>'}</div>`}
+  </div>
+  <div class="sec ${c?'':'off'}"><h2><span class="n">2</span>Who is it for?</h2>
+   ${c?`<div class="pick">${c.members.map(x=>`<button data-act="d-mem" data-m="${x.id}" class="${x.id===d.mid?'on':''}"><b>${esc(x.name)}</b><span class="small mute">${esc(x.rel)}</span><span class="small mute">${Object.keys(x.p).length} garments measured</span></button>`).join('')}<button data-act="add-member" data-c="${c.id}" style="border-style:dashed;place-content:center;text-align:center" class="mute">${ico('plus','style="margin:auto"')}Add family member</button></div>
+   ${m?`<div class="confirm">Measurements will come from <b>${esc(m.name)}</b> (${esc(m.rel)}${m.rel==='Self'?'':' of '+esc(c.name)}). Every slip for this order prints this name.</div>`:''}`:'<p class="note">Choose a customer first.</p>'}
+  </div>
+  <div class="sec ${m?'':'off'}"><h2><span class="n">3</span>Garments and agreed price</h2>
+   ${d.items.map((it,k)=>{const has=m&&m.p[it.g];return `<div class="item">
+    <label class="f g">Garment<select data-di="${k}" data-k="g">${S.garments.map(g=>`<option value="${g.id}"${g.id===it.g?' selected':''}>${esc(g.name)}${m&&!m.p[g.id]?' (not measured)':''}</option>`).join('')}</select></label>
+    <label class="f">Qty<input type="number" min="1" inputmode="numeric" value="${esc(it.q)}" data-di="${k}" data-k="q"></label>
+    <label class="f">Price each (Rs)<input type="number" min="0" step="50" inputmode="numeric" placeholder="e.g. 1500" value="${esc(it.p)}" data-di="${k}" data-k="p"></label>
+    <div class="amt num right" data-amt="${k}">${rs((+it.q||0)*(+it.p||0))}</div>
+    <button class="iconbtn" data-act="d-rm" data-i="${k}" aria-label="Remove garment"${d.items.length<2?' disabled':''}>${ico('x')}</button>
+    <label class="f ins">Design instructions<input placeholder="Collar, pockets, embroidery, fit…" value="${esc(it.n)}" data-di="${k}" data-k="n"></label>
+    ${m&&!has?`<p class="small warn" style="grid-column:1/-1">${esc(m.name)} has no ${esc(gname(it.g))} measurements yet. <button class="btn link small" data-act="edit-meas" data-c="${c.id}" data-m="${m.id}" data-g="${it.g}">Add them now</button></p>`:''}
+   </div>`}).join('')}
+   <button class="btn" style="margin-top:14px" data-act="d-add">${ico('plus')}Add another garment</button>
+  </div>
+  <div class="sec ${m?'':'off'}"><h2><span class="n">4</span>Delivery and staff</h2>
+   <div class="row2"><label class="f">Delivery date<input type="date" id="d-due" value="${d.due}" min="${isoDay(T)}"></label>
+   <label class="f">Assign to<select id="d-staff">${S.staff.filter(s=>s.active).map(s=>`<option value="${s.id}"${s.id===d.staff?' selected':''}>${esc(s.name)} · ${S.orders.filter(o=>o.staff===s.id&&open(o)&&o.stage!=='Ready').length} open</option>`).join('')}</select></label></div>
+  </div>
+  <div class="sec ${m?'':'off'}"><h2><span class="n">5</span>Advance payment</h2>
+   <div class="row2"><label class="f">Advance received (Rs)<input type="number" min="0" step="100" inputmode="numeric" id="d-adv" placeholder="0" value="${esc(d.adv)}"></label>
+   <label class="f">Method<select id="d-meth">${['Cash','JazzCash','EasyPaisa','Bank transfer'].map(x=>`<option${x===d.meth?' selected':''}>${x}</option>`).join('')}</select></label></div>
+  </div>
+ </div>
+ <div class="panel sticky"><div class="ph"><h2>Order summary</h2></div><div class="pb sum" id="dsum">${draftSum()}</div>
+  <div class="pb" style="border-top:1px solid var(--line);display:grid;gap:8px"><button class="btn pri" data-act="d-save" style="width:100%"${m?'':' disabled'}>Create order and print</button><p class="note">Creates the order, then opens the receipt and measurement slips.</p></div></div>
+ </div><div class="mbar" id="mbar">${mbarHTML()}</div>`;
+}
+function mbarHTML(){
+ const d=S.draft,m=d.cid&&d.mid&&mem(d.cid,d.mid);
+ const total=d.items.reduce((s,i)=>s+(+i.q||0)*(+i.p||0),0),adv=Math.min(+d.adv||0,total);
+ return `<div><span class="small mute">${m?esc(m.name)+' · total '+rs(total):'Choose who it is for'}</span><b class="num">${rs(total-adv)} remaining</b></div><button class="btn pri" data-act="d-save"${m?'':' disabled'}>Create order</button>`;
+}
+function draftSum(){
+ const d=S.draft,m=d.cid&&d.mid&&mem(d.cid,d.mid);
+ const total=d.items.reduce((s,i)=>s+(+i.q||0)*(+i.p||0),0),adv=Math.min(+d.adv||0,total);
+ return `<div><span class="mute">For</span><b>${m?esc(m.name):'–'}</b></div>`+
+  d.items.map(i=>`<div class="small"><span>${+i.q||0} × ${esc(gname(i.g).split(' /')[0])}</span><span class="num">${rs((+i.q||0)*(+i.p||0))}</span></div>`).join('')+
+  `<div class="tot"><span>Total</span><span class="num">${rs(total)}</span></div><div><span class="mute">Advance</span><span class="num">− ${rs(adv)}</span></div><div class="bal ${total-adv>0?'':'ok'}"><span>Remaining</span><span class="num">${rs(total-adv)}</span></div>`;
+}
+
+/* ---------- slip & receipt ---------- */
+function paperHead(){return `<div class="c"><b style="font-size:15px">${esc(S.shop.name.toUpperCase())}</b><br>${esc(S.shop.address)}<br>${esc(S.shop.phone)}</div><hr>`}
+function slipHTML(o,k){
+ const it=o.items[k],c=cus(o.cid),m=mem(o.cid,o.mid),p=m.p[it.g];
+ return `<div class="paper ${S.printer.paper===58?'w58':''}">${paperHead()}
+  <div class="c">MEASUREMENT SLIP · ${k+1} of ${o.items.length}</div>
+  <div class="xl" style="margin:8px 0">${esc(gname(it.g).split(' /')[0])} × ${it.q}</div>
+  <div class="box"><div class="c" style="font-size:11px">STITCH FOR</div><div class="big">${esc(m.name.toUpperCase())}</div><div class="c">${m.rel==='Self'?'Customer':esc(m.rel)+' of '+esc(c.name)}</div><div class="c">${esc(c.phone)}</div></div>
+  <div class="row"><span>Order</span><b>${o.no}</b></div><div class="row"><span>Due</span><b>${fdl(o.due)}</b></div><div class="row"><span>Cutter</span><b>${esc(stf(o.staff).name)}</b></div>
+  <hr>${p?`<table class="meas" style="width:100%">${Object.entries(p.v).map(([n,v])=>`<tr><td>${esc(n)}</td><td>${fmtM(v)}</td></tr>`).join('')}</table><div style="font-size:11px;margin-top:6px">Inches · measured ${fd(p.at)}</div>`:'<b>NO MEASUREMENTS ON FILE</b>'}
+  ${it.n?`<hr><b>Design:</b> ${esc(it.n)}`:''}<hr><div class="c" style="font-size:11px">Pin this slip to the fabric before cutting</div></div>`;
+}
+function receiptHTML(o){
+ const c=cus(o.cid),m=mem(o.cid,o.mid),b=bal(o);
+ return `<div class="paper ${S.printer.paper===58?'w58':''}">${paperHead()}
+  <div class="row"><span>Receipt</span><b>${o.no}</b></div><div class="row"><span>Date</span><span>${ft(o.created)}</span></div><hr>
+  <div><b>${esc(c.name)}</b><br>${esc(c.phone)}${m.rel==='Self'?'':`<br>For: ${esc(m.name)} (${esc(m.rel)})`}</div><hr>
+  <table style="width:100%">${o.items.map(i=>`<tr><td colspan="2">${esc(gname(i.g))}</td></tr><tr><td>&nbsp; ${i.q} × ${i.p.toLocaleString('en-PK')}</td><td style="text-align:right">${(i.q*i.p).toLocaleString('en-PK')}</td></tr>`).join('')}</table><hr>
+  <div class="row"><b>TOTAL</b><b>${rs(tot(o))}</b></div>
+  ${o.pays.filter(p=>p.a>0).map(p=>`<div class="row"><span>Paid ${fd(p.at)} ${esc(p.meth)}</span><span>${rs(p.a)}</span></div>`).join('')}
+  <div class="box"><div class="row" style="font-size:16px"><b>REMAINING</b><b>${rs(b)}</b></div></div>
+  <div class="row"><span>Delivery</span><b>${fdl(o.due)}</b></div><hr><div class="c" style="font-size:11px">${esc(S.shop.footer)}</div></div>`;
+}
+function vSlip(no,k){
+ const o=ord(no);if(!o)return notFound();k=Math.min(+k||0,o.items.length-1);
+ return top('Measurement slip',`${o.no} · ${esc(mem(o.cid,o.mid).name)}`,(o.items.length>1?`<button class="btn" data-act="print-all" data-no="${o.no}">Print all ${o.items.length} slips</button>`:'')+`<button class="btn pri" data-act="do-print" data-what="Measurement slip">${ico('print')}Print this slip</button>`,`<a href="#orders">Orders</a> / <a href="#order-${o.no}">${o.no}</a> /`)+
+ (o.items.length>1?`<div class="pills" style="margin-bottom:16px">${o.items.map((it,j)=>`<a class="pill${j===k?' on':''}" href="#slip-${o.no}-${j}">${j+1}. ${esc(gname(it.g).split(' /')[0])}</a>`).join('')}</div>`:'')+
+ `<div class="paperwrap">${slipHTML(o,k)}</div><p class="note" style="margin-top:12px">${S.printer.paper} mm thermal paper. The family member's name prints large and boxed so it can't be confused with another person's slip.</p>`;
+}
+function vReceipt(no){
+ const o=ord(no);if(!o)return notFound();const c=cus(o.cid);
+ const txt=`${S.shop.name}\nReceipt ${o.no}\n${o.items.map(i=>`${i.q} x ${gname(i.g)}: ${rs(i.q*i.p)}`).join('\n')}\nTotal: ${rs(tot(o))}\nPaid: ${rs(paid(o))}\nRemaining: ${rs(bal(o))}\nDelivery: ${fdl(o.due)}`;
+ return top('Receipt',`${o.no} · ${esc(c.name)}`,`<a class="btn" href="https://wa.me/92${c.phone.replace(/\D/g,'').replace(/^0/,'')}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${ico('wa')}Send on WhatsApp</a><button class="btn pri" data-act="do-print" data-what="Receipt">${ico('print')}Print receipt</button>`,`<a href="#orders">Orders</a> / <a href="#order-${o.no}">${o.no}</a> /`)+
+ `<div class="paperwrap">${receiptHTML(o)}</div>`;
+}
+
+/* ---------- payments ---------- */
+function vPayments(){
+ const all=S.orders.flatMap(o=>o.pays.filter(p=>p.a>0).map(p=>({...p,o}))).sort((a,b)=>b.at-a.at);
+ const sum=f=>all.filter(f).reduce((s,p)=>s+p.a,0);
+ const owing=S.orders.filter(o=>open(o)&&bal(o)>0).sort((a,b)=>a.due-b.due);
+ return top('Payments','Advances, final payments and balances still to collect')+
+ `<div class="figs"><a><span>Collected today</span><b class="money num">${rs(sum(p=>sameDay(p.at,T)))}</b></a><a><span>Last 7 days</span><b class="money num">${rs(sum(p=>p.at>day(-7,0)))}</b></a><a><span>Outstanding</span><b class="money num warn">${rs(owing.reduce((s,o)=>s+bal(o),0))}</b></a><a><span>Orders with balance</span><b>${owing.length}</b></a></div>
+ <div class="grid2e">
+  <div class="panel"><div class="ph"><h2>Balances to collect</h2></div><div class="tw"><table class="stack"><thead><tr><th>Order</th><th>Stage</th><th class="right">Paid</th><th class="right">Remaining</th></tr></thead><tbody>${owing.map(o=>`<tr class="go" data-go="order-${o.no}"><td class="first"><b>${o.no}</b> · ${esc(cus(o.cid).name)}<div class="small mute">Due ${fdl(o.due)}</div></td><td data-l="Stage">${chip(o.stage)}</td><td data-l="Paid" class="right num">${rs(paid(o))}</td><td data-l="Remaining" class="right num warn"><b>${rs(bal(o))}</b></td></tr>`).join('')}</tbody></table></div></div>
+  <div class="panel"><div class="ph"><h2>Recent payments</h2></div><div class="tw"><table class="stack"><thead><tr><th>Date</th><th>Order</th><th>Method</th><th class="right">Amount</th></tr></thead><tbody>${all.slice(0,12).map(p=>`<tr class="go" data-go="order-${p.o.no}"><td class="first">${ft(p.at)}</td><td data-l="Order">${p.o.no} · ${esc(cus(p.o.cid).name)}</td><td data-l="Method">${esc(p.meth)}</td><td data-l="Amount" class="right num"><b>${rs(p.a)}</b></td></tr>`).join('')}</tbody></table></div></div>
+ </div>`;
+}
+
+/* ---------- staff ---------- */
+function vStaff(){
+ return top('Staff',`${S.staff.filter(s=>s.active).length} active · staff sign in to their own portal`,`<button class="btn pri" data-act="add-staff">${ico('plus')}Add staff member</button>`)+
+ `<div class="panel"><div class="tw"><table class="stack"><thead><tr><th>Name</th><th>Role</th>${STAGES.slice(0,4).map(s=>`<th class="right">${s}</th>`).join('')}<th>Active</th><th></th></tr></thead><tbody>${S.staff.map(s=>{const n=st=>S.orders.filter(o=>o.staff===s.id&&o.stage===st).length;return `<tr style="${s.active?'':'opacity:.55'}"><td class="first"><div style="display:flex;gap:12px;align-items:center"><span class="av">${ini(s.name)}</span><span class="who"><b>${esc(s.name)}</b><span class="mute">${esc(s.phone)}</span></span></div></td><td data-l="Role">${esc(s.role)}</td>${STAGES.slice(0,4).map(st=>`<td data-l="${st}" class="right num">${n(st)||'–'}</td>`).join('')}<td data-l="Active"><button class="switch${s.active?' on':''}" data-act="toggle-staff" data-id="${s.id}" aria-label="Active" aria-pressed="${s.active}"></button></td><td data-l=""><button class="btn sm" data-act="edit-staff" data-id="${s.id}">Edit</button></td></tr>`}).join('')}</tbody></table></div></div>
+ <p class="note" style="margin-top:12px">Staff can add customers, record measurements, create orders and move their own orders forward. They can't see reports, staff or settings.</p>`;
+}
+
+/* ---------- reports ---------- */
+function vReports(){
+ const recent=S.orders.filter(o=>o.created>day(-30,0)&&o.stage!=='Cancelled');
+ const byG={};recent.forEach(o=>o.items.forEach(i=>byG[i.g]=(byG[i.g]||0)+i.q));
+ const gm=Math.max(...Object.values(byG));
+ const weeks=[0,1,2,3].map(w=>{const a=day(-7*(w+1),0),b=day(-7*w,23,59);return {l:w?`${fd(a)} – ${fd(b-864e5)}`:'This week',v:S.orders.flatMap(o=>o.pays).filter(p=>p.at>a&&p.at<=b).reduce((s,p)=>s+p.a,0)}}).reverse();
+ const wm=Math.max(...weeks.map(w=>w.v),1);
+ return top('Reports','Last 30 days')+
+ `<div class="figs"><a><span>Orders taken</span><b>${recent.length}</b></a><a><span>Garments</span><b>${recent.reduce((s,o)=>s+o.items.reduce((a,i)=>a+i.q,0),0)}</b></a><a><span>Order value</span><b class="money num">${rs(recent.reduce((s,o)=>s+tot(o),0))}</b></a><a><span>Delivered</span><b>${recent.filter(o=>o.stage==='Delivered').length}</b></a></div>
+ <div class="grid2e"><div class="panel"><div class="ph"><h2>Collections by week</h2></div><div class="pb">${weeks.map(w=>`<div class="bar" style="grid-template-columns:120px minmax(0,1fr) 90px"><span class="small">${w.l}</span><span class="t"><i style="width:${w.v/wm*100}%;--c:var(--olive)"></i></span><b class="num right small">${rs(w.v)}</b></div>`).join('')}</div></div>
+ <div class="panel"><div class="ph"><h2>Garments ordered</h2></div><div class="pb">${Object.entries(byG).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<div class="bar" style="grid-template-columns:150px minmax(0,1fr) 36px"><span class="small">${esc(gname(g))}</span><span class="t"><i style="width:${n/gm*100}%;--c:var(--sage,#A5AD99)"></i></span><b class="num right">${n}</b></div>`).join('')}</div></div></div>`;
+}
+
+/* ---------- measurement settings ---------- */
+function vMeasurements(){
+ const g=S.garments.find(x=>x.id===S.gsel)||S.garments[0];S.gsel=g.id;
+ return top('Measurement settings','Choose which measurements are taken for each garment. Changes apply to new measurements.',`<div class="seg" role="group" aria-label="Unit"><button class="${S.unit==='in'?'on':''}" data-act="unit" data-u="in">Inches</button><button class="${S.unit==='cm'?'on':''}" data-act="unit" data-u="cm">Centimetres</button></div>`)+
+ `<div class="prof"><div class="panel"><div class="ph"><h2>Garments</h2></div>${S.garments.map(x=>`<button class="mem${x.id===g.id?' on':''}" data-act="gsel" data-g="${x.id}"><span><b>${esc(x.name)}</b><small>${x.fields.length} measurements</small></span></button>`).join('')}<div class="pb"><button class="btn" style="width:100%" data-act="add-garment">${ico('plus')}Add garment</button></div></div>
+ <div class="panel"><div class="ph"><h2>${esc(g.name)}</h2><button class="btn sm" data-act="rename-garment">Rename</button></div><div class="pb" style="padding-top:4px">
+  ${g.fields.map((f,i)=>`<div class="fieldrow"><span class="mv"><button data-act="fmove" data-i="${i}" data-d="-1" aria-label="Move up"${i?'':' disabled'}>▲</button><button data-act="fmove" data-i="${i}" data-d="1" aria-label="Move down"${i<g.fields.length-1?'':' disabled'}>▼</button></span><input value="${esc(f)}" data-fi="${i}" aria-label="Measurement name"><span class="key small mute">Order ${i+1}</span><button class="btn sm danger" data-act="frm" data-i="${i}">Remove</button></div>`).join('')}
+  <form id="fadd" style="display:flex;gap:8px;margin-top:16px"><input id="fnew" placeholder="New measurement, e.g. Bicep" aria-label="New measurement name"><button class="btn pri">Add</button></form>
+  <p class="note" style="margin-top:14px">The order here is the order on the measurement form and the printed slip.</p>
+ </div></div></div>`;
+}
+
+/* ---------- printer ---------- */
+function vPrinter(){
+ const p=S.printer;
+ const conns=[['bt','Bluetooth thermal printer','For Android phones and computers using Chrome or Edge. Pair the printer once.'],['usb','USB thermal printer','Plug the printer into the shop computer. Works in Chrome or Edge.'],['system','Phone or computer print dialog','Works on every device, including iPhone. Use this if direct printing is not available.']];
+ return top('Printer','Receipt and measurement slip printing')+
+ `<div class="grid2"><div class="stackv">
+  <div class="panel"><div class="ph"><h2>Connection</h2><span class="chip" style="--c:${p.status==='connected'?SC.Ready:SC.Cancelled}"><i></i>${p.status==='connected'?'Connected · '+esc(p.device):'Not connected'}</span></div><div class="pb" style="display:grid;gap:10px">
+   ${conns.map(([id,t,d])=>`<label class="opt${p.conn===id?' on':''}"><input type="radio" name="conn" value="${id}"${p.conn===id?' checked':''}><span><b>${t}</b><div class="small mute">${d}</div></span></label>`).join('')}
+   <div class="acts" style="margin-top:6px"><button class="btn" data-act="pconnect">${p.status==='connected'?'Disconnect':'Connect printer'}</button><button class="btn pri" data-act="ptest">${ico('print')}Test print</button></div>
+  </div></div>
+  <div class="panel"><div class="ph"><h2>Paper and options</h2></div><div class="pb" style="display:grid;gap:16px">
+   <div><div class="f small" style="font-weight:600;color:var(--mute);margin-bottom:6px">Paper width</div><div class="seg"><button class="${p.paper===58?'on':''}" data-act="paper" data-w="58">58 mm</button><button class="${p.paper===80?'on':''}" data-act="paper" data-w="80">80 mm</button></div></div>
+   <div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span><b>Print slips when an order is created</b><div class="small mute">One measurement slip per garment</div></span><button class="switch${p.autoSlip?' on':''}" data-act="autoslip" aria-label="Print slips automatically" aria-pressed="${p.autoSlip}"></button></div>
+   <label class="f">Receipt copies<select id="pcopies">${[1,2].map(n=>`<option${n===p.copies?' selected':''}>${n}</option>`).join('')}</select></label>
+  </div></div>
+ </div>
+ <div class="panel"><div class="ph"><h2>Preview</h2><span class="small mute">${p.paper} mm</span></div><div class="paperwrap" style="border:0;border-radius:0 0 6px 6px">${slipHTML(S.orders[0],0)}</div></div></div>`;
+}
+
+/* ---------- shop settings ---------- */
+function vShop(){
+ const s=S.shop;
+ return top('Shop settings','Shown on receipts, slips and the website')+
+ `<form class="panel pb" id="shopf" style="display:grid;gap:16px;max-width:720px">
+  <div class="row2"><label class="f">Shop name<input id="sh-name" value="${esc(s.name)}"></label><label class="f">Phone<input id="sh-phone" value="${esc(s.phone)}" inputmode="tel"></label></div>
+  <label class="f">Address<input id="sh-address" value="${esc(s.address)}"></label>
+  <div class="row2"><label class="f">Order number prefix<input id="sh-prefix" value="${esc(s.prefix)}"></label><label class="f">Currency<input value="Pakistani rupee (Rs)" disabled></label></div>
+  <label class="f">Receipt footer<textarea id="sh-footer">${esc(s.footer)}</textarea></label>
+  <div><button class="btn pri">Save changes</button></div></form>`;
+}
+const notFound=()=>top('Not found','That page does not exist.',`<a class="btn" href="#dashboard">Back to dashboard</a>`);
+
+/* ---------- router ---------- */
+function render(){
+ const k=routeKey();let h;
+ if(k==='dashboard')h=vDashboard();
+ else if(k==='customers')h=vCustomers();
+ else if(k.startsWith('customer-'))h=vCustomer(k.slice(9));
+ else if(k==='orders')h=vOrders();
+ else if(k.startsWith('order-'))h=vOrder(k.slice(6));
+ else if(k==='new-order')h=vNewOrder();
+ else if(k.startsWith('slip-')){const p=k.slice(5).split('-');h=vSlip(p[0]+'-'+p[1],p[2])}
+ else if(k.startsWith('receipt-'))h=vReceipt(k.slice(8));
+ else if(k==='payments')h=vPayments();
+ else if(k==='staff')h=vStaff();
+ else if(k==='reports')h=vReports();
+ else if(k==='measurements')h=vMeasurements();
+ else if(k==='printer')h=vPrinter();
+ else if(k==='shop-settings')h=vShop();
+ else h=notFound();
+ $('view').innerHTML=h;renderNav();
+}
+const go=k=>{if(location.hash==='#'+k)render();else location.hash=k};
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+/* ---------- print sheet ---------- */
+function printSheet(what,html){
+ const p=S.printer,ok=p.status==='connected'&&p.conn!=='system',dlg=p.conn==='system';
+ modal('Print '+what.toLowerCase(),`<div class="pstat"><span class="chip" style="--c:${ok?SC.Ready:dlg?SC.Pending:SC.Cancelled}"><i></i>${ok?esc(p.device):dlg?'Print dialog':'Printer not connected'}</span><span class="small mute">${p.paper} mm paper</span></div>
+  <div class="pprev">${html}</div>
+  <label class="f">Copies<select name="copies">${[1,2,3].map(n=>`<option${n===p.copies?' selected':''}>${n}</option>`).join('')}</select></label>
+  ${ok?'':`<p class="confirm" style="margin:0">${dlg?'This opens the print dialog on this phone or computer. Choose the printer there.':'The thermal printer is not connected. You can still print through this device\'s print dialog, or connect the printer first.'}</p>`}`,
+ f=>{
+  const n=+f.copies||1;
+  $('mf').innerHTML=`<div class="pdone"><span class="ok">${ico('print')}</span><b>${ok?'Sending to '+esc(p.device)+'…':'Opening print dialog…'}</b></div>`;
+  setTimeout(()=>{$('mf').innerHTML=`<div class="pdone"><span class="ok">${ico('check')}</span><b>${ok?`${esc(what)} printed${n>1?' · '+n+' copies':''}`:'Print dialog opened'}</b><p class="note">${ok?'Prototype: nothing was sent to a real printer.':'Prototype: the real app shows the device print dialog here.'}</p><div class="mf" style="width:100%;justify-content:center"><button type="button" class="btn pri" data-act="close">Done</button></div></div>`},ok?900:400);
+  return false;
+ },ok?'Print now':'Open print dialog');
+}
+const allSlips=o=>o.items.map((_,k)=>slipHTML(o,k)).join('');
+
+/* ---------- modal ---------- */
+let onSubmit=null;
+function modal(title,body,submit,label='Save'){
+ $('mt').textContent=title;$('mf').innerHTML=body+`<div class="mf"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">${label}</button></div>`;
+ onSubmit=submit;$('modal').classList.add('show');setTimeout(()=>$('mf').querySelector('input,select')?.focus(),30);
+}
+const closeModal=()=>{$('modal').classList.remove('show');onSubmit=null};
+$('mf').addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(onSubmit&&onSubmit(f)!==false)closeModal()});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+const fld=(n,l,v='',t='text',x='')=>`<label class="f">${l}<input name="${n}" type="${t}" value="${esc(v)}" ${x}></label>`;
+
+function measModal(cid,mid,g){
+ const m=mem(cid,mid),tpl=S.garments.find(x=>x.id===g),cur=m.p[g]?.v||{};
+ modal(`${gname(g)} · ${m.name}`,`<p class="confirm" style="margin:0">Measurements for <b>${esc(m.name)}</b> (${esc(m.rel)}). Inches.</p><div class="row2">${tpl.fields.map(f=>fld(f,esc(f),cur[f]??'','number','step="0.25" min="0" inputmode="decimal"')).join('')}</div>`,
+ f=>{m.p[g]={v:Object.fromEntries(tpl.fields.map(n=>[n,+f[n]||0])),at:Date.now()};render();toast(`Saved ${gname(g)} measurements for ${m.name}`)});
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');
+ const a=e.target.closest('[data-act]');
+ if(!a&&g){go(g.dataset.go);return}
+ const fl=e.target.closest('.figs a[data-f]');if(fl){S.ofilter=fl.dataset.f}
+ if(!a)return;
+ const d=a.dataset,act=d.act;
+ if(a.tagName==='BUTTON'&&a.closest('#mf')&&act!=='close')return;
+ if(act==='close'){e.preventDefault();closeModal()}
+ else if(act==='more'){modal('More',`<div style="display:grid;gap:8px">${NAV.flatMap(x=>x[1]).filter(x=>!['dashboard','orders','new-order','customers'].includes(x[0])).map(([id,l,i])=>`<a class="btn" style="justify-content:flex-start" href="#${id}" data-act="close">${ico(i)}${l}</a>`).join('')}</div>`,()=>{},'Done');$('mf').querySelector('.mf').style.display='none';$('mf').querySelectorAll('a').forEach(x=>x.addEventListener('click',()=>{closeModal();location.hash=x.getAttribute('href').slice(1)}))}
+ else if(act==='sel-mem'){S.sel[d.c]=d.m;if(!location.hash.startsWith('#customer-'+d.c)){e.preventDefault();go('customer-'+d.c)}else render()}
+ else if(act==='order-for'){e.preventDefault();S.draft=newDraft(d.c,d.m);go('new-order')}
+ else if(act==='add-customer'){const pre=S.draft&&!S.draft.cid?S.draft.q:S.cq;modal('Add customer',fld('name','Full name',/\d/.test(pre)?'':pre,'text','required')+fld('phone','Phone number',/\d/.test(pre)?pre:'','tel','required inputmode="tel"')+fld('address','Address')+`<label class="f">Notes<textarea name="notes"></textarea></label><p class="note">The customer is added as the first family member. You can add the rest next.</p>`,f=>{
+   if(!f.name.trim()||!f.phone.trim()){toast('Name and phone are required');return false}
+   const c={id:'c'+Date.now(),name:f.name.trim(),phone:f.phone.trim(),address:f.address,notes:f.notes,since:Date.now(),members:[{id:'m'+Date.now(),name:f.name.trim(),rel:'Self',p:{}}]};
+   S.customers.unshift(c);toast('Customer added');
+   if(location.hash==='#new-order'){S.draft.cid=c.id;S.draft.mid=c.members[0].id;render()}else go('customer-'+c.id)},'Add customer')}
+ else if(act==='edit-customer'){const c=cus(d.id);modal('Edit customer',fld('name','Full name',c.name,'text','required')+fld('phone','Phone number',c.phone,'tel')+fld('address','Address',c.address)+`<label class="f">Notes<textarea name="notes">${esc(c.notes)}</textarea></label>`,f=>{Object.assign(c,{name:f.name,phone:f.phone,address:f.address,notes:f.notes});render();toast('Customer saved')})}
+ else if(act==='add-member'){e.preventDefault();const c=cus(d.c);modal('Add family member',`<p class="note">Adding to ${esc(c.name)}'s family.</p>`+fld('name','Name','','text','required')+`<label class="f">Relation<select name="rel">${['Wife','Husband','Son','Daughter','Brother','Sister','Father','Mother','Other'].map(r=>`<option>${r}</option>`).join('')}</select></label>`+fld('age','Age (optional, for children)','','number','min="0" inputmode="numeric"'),f=>{
+   if(!f.name.trim())return false;const m={id:'m'+Date.now(),name:f.name.trim(),rel:f.rel+(f.age?', '+f.age:''),p:{}};c.members.push(m);S.sel[c.id]=m.id;if(S.draft&&S.draft.cid===c.id)S.draft.mid=m.id;render();toast(`${m.name} added. Now add measurements.`)},'Add member')}
+ else if(act==='edit-meas'){e.preventDefault();measModal(d.c,d.m,d.g)}
+ else if(act==='meas-slip'){const o=S.orders.find(o=>o.cid===d.c&&o.mid===d.m&&open(o)&&o.items.some(i=>i.g===d.g));if(o)go(`slip-${o.no}-${o.items.findIndex(i=>i.g===d.g)}`);else toast('No open order for this garment. Slip prints with the next order.')}
+ else if(act==='ofilter'){S.ofilter=d.s;render()}
+ else if(act==='slip')go(`slip-${d.no}-${d.i||0}`)
+ else if(act==='receipt')go('receipt-'+d.no)
+ else if(act==='do-print'){const k=routeKey();if(k.startsWith('slip-')){const p=k.slice(5).split('-');printSheet('Measurement slip',slipHTML(ord(p[0]+'-'+p[1]),Math.min(+p[2]||0,ord(p[0]+'-'+p[1]).items.length-1)))}else printSheet('Receipt',receiptHTML(ord(k.slice(8))))}
+ else if(act==='print-all'){const o=ord(d.no);printSheet(o.items.length>1?`${o.items.length} measurement slips`:'Measurement slip',allSlips(o))}
+ else if(act==='pay'){const o=ord(d.no);modal('Record payment',`<p class="confirm" style="margin:0">${o.no} · remaining <b>${rs(bal(o))}</b></p>`+fld('amt','Amount received (Rs)',bal(o),'number',`min="1" max="${bal(o)}" required inputmode="numeric"`)+`<label class="f">Method<select name="meth">${['Cash','JazzCash','EasyPaisa','Bank transfer'].map(x=>`<option>${x}</option>`).join('')}</select></label>`,f=>{const v=Math.min(+f.amt||0,bal(o));if(v<=0)return false;o.pays.push({a:v,at:Date.now(),meth:f.meth,by:'Master Saleem'});render();toast(`${rs(v)} received. Remaining ${rs(bal(o))}`)},'Save payment')}
+ else if(act==='advance'){const o=ord(d.no),n=STAGES[STAGES.indexOf(o.stage)+1];o.stage=n;o.hist.push({s:n,at:Date.now(),by:'Master Saleem'});render();toast(`${o.no} moved to ${n}`)}
+ else if(act==='cancel'){const o=ord(d.no);modal('Cancel order?',`<p>${o.no} for ${esc(mem(o.cid,o.mid).name)} will be marked cancelled. Payments stay in the history.</p><label class="f">Reason<input name="why" placeholder="e.g. Customer changed mind"></label>`,f=>{o.stage='Cancelled';o.note=f.why;o.hist.push({s:'Cancelled',at:Date.now(),by:'Master Saleem'});render();toast('Order cancelled')},'Cancel order')}
+ else if(act==='d-cust'){S.draft.cid=d.c;S.draft.mid=cus(d.c).members.length===1?cus(d.c).members[0].id:null;render()}
+ else if(act==='d-clear'){S.draft.cid=null;S.draft.mid=null;render()}
+ else if(act==='d-mem'){S.draft.mid=d.m;render()}
+ else if(act==='d-add'){S.draft.items.push({g:'shalwar',q:1,p:'',n:''});render()}
+ else if(act==='d-rm'){S.draft.items.splice(+d.i,1);render()}
+ else if(act==='d-save'){const x=S.draft,m=mem(x.cid,x.mid);
+   if(x.items.some(i=>!(+i.p>0)||!(+i.q>0))){toast('Enter a quantity and price for every garment');return}
+   const miss=x.items.find(i=>!m.p[i.g]);if(miss){toast(`Add ${gname(miss.g)} measurements for ${m.name} first`);return}
+   const t=x.items.reduce((s,i)=>s+i.q*i.p,0),adv=Math.min(+x.adv||0,t);
+   const no=S.shop.prefix+(ono++);
+   S.orders.unshift({no,cid:x.cid,mid:x.mid,items:x.items.map(i=>({g:i.g,q:+i.q,p:+i.p,n:i.n})),created:Date.now(),due:new Date(x.due+'T18:00').getTime(),staff:x.staff,stage:'Pending',hist:[{s:'Pending',at:Date.now(),by:'Master Saleem'}],pays:adv?[{a:adv,at:Date.now(),meth:x.meth,by:'Master Saleem'}]:[],note:''});
+   S.draft=null;go('receipt-'+no);toast(`Order ${no} created for ${m.name}`);const o=ord(no);setTimeout(()=>printSheet(S.printer.autoSlip?'Receipt and slips':'Receipt',receiptHTML(o)+(S.printer.autoSlip?allSlips(o):'')),400)}
+ else if(act==='add-staff'||act==='edit-staff'){const s=act==='edit-staff'?stf(d.id):null;modal(s?'Edit staff member':'Add staff member',fld('name','Full name',s?.name,'text','required')+fld('phone','Phone',s?.phone,'tel')+`<label class="f">Role<select name="role">${['Master cutter','Cutting','Stitching','Counter & alterations'].map(r=>`<option${s?.role===r?' selected':''}>${r}</option>`).join('')}</select></label>`+(s?'':fld('pin','Staff portal PIN (4 digits)','','password','inputmode="numeric" maxlength="4" autocomplete="new-password"')),f=>{if(!f.name.trim())return false;if(s)Object.assign(s,{name:f.name,phone:f.phone,role:f.role});else S.staff.push({id:'s'+Date.now(),name:f.name.trim(),phone:f.phone,role:f.role,active:true});render();toast(s?'Saved':'Staff member added')},s?'Save':'Add staff')}
+ else if(act==='toggle-staff'){const s=stf(d.id);s.active=!s.active;render();toast(`${s.name} ${s.active?'activated':'deactivated'}`)}
+ else if(act==='gsel'){S.gsel=d.g;render()}
+ else if(act==='unit'){S.unit=d.u;render();toast(d.u==='in'?'Showing inches':'Showing centimetres')}
+ else if(act==='fmove'){const f=S.garments.find(x=>x.id===S.gsel).fields,i=+d.i,j=i+ +d.d;[f[i],f[j]]=[f[j],f[i]];render()}
+ else if(act==='frm'){const g=S.garments.find(x=>x.id===S.gsel);const n=g.fields.splice(+d.i,1)[0];render();toast(`Removed “${n}”`)}
+ else if(act==='add-garment'){modal('Add garment',fld('name','Garment name','','text','required placeholder="e.g. Kurta"')+fld('fields','Measurements (comma separated)','Length, Chest, Waist, Shoulder, Sleeve'),f=>{if(!f.name.trim())return false;const id='g'+Date.now();S.garments.push({id,name:f.name.trim(),fields:f.fields.split(',').map(x=>x.trim()).filter(Boolean)});S.gsel=id;render();toast('Garment added')},'Add garment')}
+ else if(act==='rename-garment'){const g=S.garments.find(x=>x.id===S.gsel);modal('Rename garment',fld('name','Garment name',g.name,'text','required'),f=>{g.name=f.name.trim()||g.name;render()})}
+ else if(act==='paper'){S.printer.paper=+d.w;render()}
+ else if(act==='autoslip'){S.printer.autoSlip=!S.printer.autoSlip;render()}
+ else if(act==='pconnect'){const p=S.printer;if(p.status==='connected'){p.status='off';render()}else{toast('Looking for printers…');setTimeout(()=>{p.status='connected';p.device=p.conn==='usb'?'USB-Thermal-80':p.conn==='system'?'System printer':'BT-Printer-80';render();toast('Printer connected')},900)}}
+ else if(act==='ptest')toast(S.printer.status==='connected'?`Test page sent to ${S.printer.device}`:'Connect a printer first')
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='cq'){S.cq=t.value;$('crows').innerHTML=custRows()}
+ else if(t.id==='oq'){S.oq=t.value;$('orows').innerHTML=orderRows()}
+ else if(t.id==='dq'){S.draft.q=t.value;const pos=t.selectionStart;render();const n=$('dq');n.focus();n.setSelectionRange(pos,pos)}
+ else if(t.dataset.di!=null){const it=S.draft.items[+t.dataset.di];it[t.dataset.k]=t.value;const a=document.querySelector(`[data-amt="${t.dataset.di}"]`);if(a)a.textContent=rs((+it.q||0)*(+it.p||0));$('dsum').innerHTML=draftSum();$('mbar').innerHTML=mbarHTML()}
+ else if(t.id==='d-adv'){S.draft.adv=t.value;$('dsum').innerHTML=draftSum();$('mbar').innerHTML=mbarHTML()}
+ else if(t.dataset.fi!=null){S.garments.find(x=>x.id===S.gsel).fields[+t.dataset.fi]=t.value}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.di!=null&&t.dataset.k==='g'){S.draft.items[+t.dataset.di].g=t.value;render()}
+ else if(t.id==='d-due')S.draft.due=t.value;
+ else if(t.id==='d-staff')S.draft.staff=t.value;
+ else if(t.id==='d-meth')S.draft.meth=t.value;
+ else if(t.id==='reassign'){const o=ord(t.dataset.no);o.staff=t.value;o.hist.push({s:o.stage,at:Date.now(),by:'Reassigned to '+stf(t.value).name});toast(`${o.no} assigned to ${stf(t.value).name}`)}
+ else if(t.id==='addg'&&t.value){const c=routeKey().slice(9);measModal(c,S.sel[c],t.value);t.value=''}
+ else if(t.name==='conn'){S.printer.conn=t.value;S.printer.status='off';render()}
+ else if(t.id==='pcopies')S.printer.copies=+t.value;
+ else if(t.dataset.fi!=null)toast('Renamed');
+});
+document.addEventListener('submit',e=>{
+ if(e.target.id==='fadd'){e.preventDefault();const v=$('fnew').value.trim();if(!v)return;S.garments.find(x=>x.id===S.gsel).fields.push(v);render();toast(`Added “${v}”`)}
+ if(e.target.id==='shopf'){e.preventDefault();Object.assign(S.shop,{name:$('sh-name').value,phone:$('sh-phone').value,address:$('sh-address').value,prefix:$('sh-prefix').value,footer:$('sh-footer').value});render();toast('Shop settings saved')}
+});
+render();
+}
+</script>
+</body>
+</html>
