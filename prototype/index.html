@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tailor House prototypes</title>
+<meta name="description" content="Design prototypes for The Tailor House: the public website, the staff app and the admin dashboard.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F7F5F0,#1B1D19);
+--paper:light-dark(#FFFFFF,#22251F);
+--ink:light-dark(#242722,#ECE8DF);
+--mute:light-dark(#5C6157,#A9AE9F);
+--line:light-dark(#D9D2C4,#383C33);
+--olive:light-dark(#465746,#9DB092);
+--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+--sans:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+
+.page{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100vh;min-height:100dvh}
+main{display:flex;flex-direction:column;padding:clamp(28px,5vw,64px) clamp(16px,6vw,88px)}
+.logo{display:flex;align-items:center;gap:10px;font:600 24px var(--serif);text-decoration:none}
+.logo svg{flex:none}
+.intro{margin:clamp(48px,9vh,96px) 0 clamp(28px,5vh,44px)}
+.label{font-size:14px;color:var(--olive);font-weight:600;margin:0 0 14px;letter-spacing:.02em}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(40px,5.4vw,64px);line-height:1.02;letter-spacing:-.01em;margin:0 0 18px}
+.lede{color:var(--mute);font-size:17px;max-width:46ch;margin:0}
+
+.choices{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.choice{display:grid;grid-template-columns:44px minmax(0,1fr) 48px;align-items:center;gap:20px;padding:24px 8px 24px 4px;border-bottom:1px solid var(--line);text-decoration:none;transition:background .2s,padding .2s}
+.num{font:500 22px var(--serif);color:var(--mute)}
+.choice h2{font:600 clamp(26px,2.6vw,32px)/1.1 var(--serif);margin:0 0 4px}
+.choice p{margin:0;color:var(--mute);font-size:15px}
+.arrow{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.choice:hover,.choice:focus-visible{background:var(--paper);padding-left:16px}
+.choice:hover .arrow,.choice:focus-visible .arrow{background:var(--olive);border-color:var(--olive);color:#fff;transform:translateX(2px)}
+.choice:focus-visible{outline-offset:-2px}
+
+.foot{margin-top:auto;padding-top:40px;font-size:14px;color:var(--mute)}
+.foot p{margin:0}
+
+aside{position:relative;margin:0;background:#2F3B2F}
+aside img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+aside::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,23,18,.72),rgba(20,23,18,0) 45%)}
+aside blockquote{position:absolute;z-index:1;left:clamp(24px,4vw,56px);right:clamp(24px,4vw,56px);bottom:clamp(24px,4vw,56px);margin:0;color:#F7F5F0;font:500 clamp(24px,2.4vw,32px)/1.2 var(--serif);max-width:24ch}
+
+@media(max-width:860px){
+ .page{grid-template-columns:1fr}
+ aside{order:-1;height:34vh;min-height:220px}
+ aside blockquote{font-size:24px}
+ .intro{margin-top:36px}
+ .choice{grid-template-columns:32px minmax(0,1fr) 44px;gap:14px}
+ .arrow{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+ <main>
+  <a class="logo" href="./" aria-label="The Tailor House prototypes, home">
+   <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="20" r="4"/><circle cx="21" cy="20" r="4"/><path d="M10 17 22 3M18 17 6 3"/></svg>
+   The Tailor House
+  </a>
+
+  <div class="intro">
+   <p class="label">Design prototypes</p>
+   <h1>Choose a part of the system to open</h1>
+   <p class="lede">These are clickable previews with sample data. Nothing you enter is saved, so feel free to try everything.</p>
+  </div>
+
+  <nav aria-label="Prototypes">
+   <ul class="choices">
+    <li>
+     <a class="choice" href="landing/index.html">
+      <span class="num" aria-hidden="true">01</span>
+      <div><h2>Open landing page</h2><p>The public shop website customers see.</p></div>
+      <span class="arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9h12M10 4l5 5-5 5"/></svg></span>
+     </a>
+    </li>
+    <li>
+     <a class="choice" href="staff/index.html">
+      <span class="num" aria-hidden="true">02</span>
+      <div><h2>Open staff app</h2><p>Phone-first app for tailors. Tap any name and use PIN <strong>1234</strong>.</p></div>
+      <span class="arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9h12M10 4l5 5-5 5"/></svg></span>
+     </a>
+    </li>
+    <li>
+     <a class="choice" href="admin/index.html">
+      <span class="num" aria-hidden="true">03</span>
+      <div><h2>Open admin dashboard</h2><p>The owner's portal for customers, orders, payments and reports.</p></div>
+      <span class="arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9h12M10 4l5 5-5 5"/></svg></span>
+     </a>
+    </li>
+   </ul>
+  </nav>
+
+  <footer class="foot">
+   <p>All names, orders and numbers are sample data for review.</p>
+  </footer>
+ </main>
+
+ <aside aria-hidden="true">
+  <img src="landing/img/suit.jpg" alt="">
+  <blockquote>Made to measure, for the whole family.</blockquote>
+ </aside>
+</div>
+</body>
+</html>
